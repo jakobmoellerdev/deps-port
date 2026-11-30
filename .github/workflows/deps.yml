@@ -76,6 +76,8 @@ jobs:
           # triggered it: deps refuses a write run whose HEAD is behind origin/main.
           ref: ${{ github.ref }}
           token: ${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}
+      # flake.lock is regenerated with nix; without it the nixpkgs update errors.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Run
         uses: ./
         with:
@@ -115,6 +117,8 @@ jobs:
           go-version-file: pr/go.mod
           cache: true
       - run: go build -C pr -trimpath -o "$RUNNER_TEMP/deps" ./cmd/deps
+      # flake.lock is regenerated with nix; without it the nixpkgs update errors.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - run: '"$RUNNER_TEMP/deps" plan --show-skipped --log-level info --dir pr'
       - run: '"$RUNNER_TEMP/deps" preview --log-level info --dir pr --base-dir base'
       - run: '"$RUNNER_TEMP/deps" run --dry-run --show-skipped --log-level info --dir base --base "$BASE"'

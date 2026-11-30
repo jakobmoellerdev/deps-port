@@ -24,7 +24,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
   release:
     needs: [ci]
-    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    runs-on: ${{ vars.DEFAULT_RUNNER || 'ubuntu-24.04' }}
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:

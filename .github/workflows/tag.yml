@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   tag:
-    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    runs-on: ${{ vars.DEFAULT_RUNNER || 'ubuntu-24.04' }}
     environment:
       name: release-automation
       deployment: false

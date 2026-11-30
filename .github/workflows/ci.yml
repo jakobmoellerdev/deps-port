@@ -17,7 +17,7 @@ permissions:
 jobs:
   # check and test run as parallel jobs; both are required status checks on main.
   check:
-    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    runs-on: ${{ vars.DEFAULT_RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -38,7 +38,7 @@ jobs:
           key: golangci-lint-${{ steps.lint.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
       - run: task check
   test:
-    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    runs-on: ${{ vars.DEFAULT_RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

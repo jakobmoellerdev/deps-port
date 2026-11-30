@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jvmtool"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/jvmtool"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Lockfile names (Gradle dependency locking): per project, its buildscript and settings

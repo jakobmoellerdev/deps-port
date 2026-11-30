@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // TestCurrentAgeRules checks currentAge rules end to end: the current version's release

@@ -7,8 +7,8 @@
   Renovate-style pull requests. No Node runtime, no hosted app, no reformatted files.
 </p>
 <p align="center">
-  <a href="https://git.jakob-moeller.cloud/jakobmoellerdev/deps/actions?workflow=ci.yml"><img src="https://git.jakob-moeller.cloud/jakobmoellerdev/deps/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci"></a>
-  <a href="https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases"><img src="https://img.shields.io/gitea/v/release/jakobmoellerdev/deps?gitea_url=https%3A%2F%2Fgit.jakob-moeller.cloud&label=release" alt="latest release"></a>
+  <a href="https://github.com/open-component-model/deps/actions?workflow=ci.yml"><img src="https://github.com/open-component-model/deps/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci"></a>
+  <a href="https://github.com/open-component-model/deps/releases"><img src="https://img.shields.io/github/v/release/open-component-model/deps?label=release" alt="latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0"></a>
 </p>
 
@@ -71,7 +71,7 @@ deps finds the dependencies in a repository, looks up newer versions, and opens 
 <summary><img src="https://cdn.simpleicons.org/linux/_/white" height="16" alt=""> <img src="https://cdn.simpleicons.org/apple/_/white" height="16" alt=""> <b>Linux / macOS</b> (binary, amd64 and arm64)</summary>
 
 ```sh
-mkdir -p ~/.local/bin && curl -fsSL "https://github.com/jakobmoellerdev/deps/releases/latest/download/deps_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.xz" | tar -xJf - -C ~/.local/bin deps
+mkdir -p ~/.local/bin && curl -fsSL "https://github.com/open-component-model/deps/releases/latest/download/deps_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.xz" | tar -xJf - -C ~/.local/bin deps
 ```
 
 </details>
@@ -80,8 +80,8 @@ mkdir -p ~/.local/bin && curl -fsSL "https://github.com/jakobmoellerdev/deps/rel
 <summary><img src="https://cdn.simpleicons.org/homebrew" height="16" alt=""> <b>macOS / Linux</b> (Homebrew)</summary>
 
 ```sh
-brew tap jakobmoellerdev/deps https://git.jakob-moeller.cloud/jakobmoellerdev/deps
-brew install jakobmoellerdev/deps/deps
+brew tap open-component-model/deps https://github.com/open-component-model/deps
+brew install open-component-model/deps/deps
 ```
 
 </details>
@@ -90,29 +90,27 @@ brew install jakobmoellerdev/deps/deps
 <summary><img src="https://cdn.simpleicons.org/nixos" height="16" alt=""> <b>Nix</b> (flake, macOS / Linux)</summary>
 
 ```sh
-nix profile install github:jakobmoellerdev/deps
+nix profile install github:open-component-model/deps
 ```
 
 </details>
 
 <details>
-<summary><img src="https://cdn.simpleicons.org/debian" height="16" alt=""> <img src="https://cdn.simpleicons.org/ubuntu" height="16" alt=""> <b>Debian / Ubuntu</b> (apt)</summary>
+<summary><img src="https://cdn.simpleicons.org/debian" height="16" alt=""> <img src="https://cdn.simpleicons.org/ubuntu" height="16" alt=""> <b>Debian / Ubuntu</b> (deb)</summary>
 
 ```sh
-sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSL https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/debian/repository.key -o /etc/apt/keyrings/deps.asc
-echo "deb [signed-by=/etc/apt/keyrings/deps.asc] https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/debian stable main" | sudo tee /etc/apt/sources.list.d/deps.list
-sudo apt-get update && sudo apt-get install deps
+gh release download --repo open-component-model/deps --pattern "deps_*_$(dpkg --print-architecture).deb"
+sudo apt-get install ./deps_*.deb
 ```
 
 </details>
 
 <details>
-<summary><img src="https://cdn.simpleicons.org/fedora" height="16" alt=""> <img src="https://cdn.simpleicons.org/redhat" height="16" alt=""> <b>Fedora / RHEL</b> (dnf)</summary>
+<summary><img src="https://cdn.simpleicons.org/fedora" height="16" alt=""> <img src="https://cdn.simpleicons.org/redhat" height="16" alt=""> <b>Fedora / RHEL</b> (rpm)</summary>
 
 ```sh
-printf '[deps]\nname=deps\nbaseurl=https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/rpm\nenabled=1\ngpgcheck=0\nrepo_gpgcheck=1\ngpgkey=https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/rpm/repository.key\n' | sudo tee /etc/yum.repos.d/deps.repo
-sudo dnf install deps
+gh release download --repo open-component-model/deps --pattern "deps-*.$(uname -m).rpm"
+sudo dnf install ./deps-*.rpm
 ```
 
 </details>
@@ -121,11 +119,8 @@ sudo dnf install deps
 <summary><img src="https://cdn.simpleicons.org/archlinux" height="16" alt=""> <b>Arch Linux</b> (pacman)</summary>
 
 ```sh
-curl -fsSL https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/arch/repository.key -o /tmp/deps.key
-sudo pacman-key --add /tmp/deps.key
-sudo pacman-key --lsign-key "$(gpg --show-keys --with-colons /tmp/deps.key | awk -F: '$1 == "fpr" { print $10; exit }')"
-printf '\n[jakobmoellerdev]\nSigLevel = Required\nServer = https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/arch/$repo/$arch\n' | sudo tee -a /etc/pacman.conf
-sudo pacman -Syu deps
+gh release download --repo open-component-model/deps --pattern "deps-*-$(uname -m).pkg.tar.zst"
+sudo pacman -U ./deps-*.pkg.tar.zst
 ```
 
 </details>
@@ -134,9 +129,8 @@ sudo pacman -Syu deps
 <summary><img src="https://cdn.simpleicons.org/alpinelinux" height="16" alt=""> <b>Alpine</b> (apk, as root)</summary>
 
 ```sh
-wget -qO /etc/apk/keys/jakobmoellerdev@406384923acbad2a78f7a8f09acbfa3ae0bd4acf33360d688568adaa4cd205a3.rsa.pub https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/alpine/key
-echo https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev/alpine/stable/main >> /etc/apk/repositories
-apk add deps
+gh release download --repo open-component-model/deps --pattern "deps-*-$(uname -m).apk"
+apk add --allow-untrusted ./deps-*.apk
 ```
 
 </details>
@@ -146,7 +140,7 @@ apk add deps
 
 ```powershell
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'amd64' }
-iwr "https://github.com/jakobmoellerdev/deps/releases/latest/download/deps_windows_$arch.zip" -OutFile deps.zip
+iwr "https://github.com/open-component-model/deps/releases/latest/download/deps_windows_$arch.zip" -OutFile deps.zip
 Expand-Archive deps.zip -DestinationPath deps   # deps\deps.exe, LICENSE, completions\deps.ps1
 ```
 
@@ -156,7 +150,7 @@ Expand-Archive deps.zip -DestinationPath deps   # deps\deps.exe, LICENSE, comple
 <summary><img src="https://cdn.simpleicons.org/go" height="16" alt=""> <b>From source</b> (Go)</summary>
 
 ```sh
-go install git.jakob-moeller.cloud/jakobmoellerdev/deps/cmd/deps@latest
+go install github.com/open-component-model/deps/cmd/deps@latest
 ```
 
 </details>
@@ -196,7 +190,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           token: ${{ steps.app.outputs.token }}
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         with:
           token: ${{ steps.app.outputs.token }}
 ```
@@ -228,7 +222,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: https://git.jakob-moeller.cloud/jakobmoellerdev/deps@v0.19.0
+      - uses: https://github.com/open-component-model/deps@v0.19.0
 ```
 
 `uses:` needs the full URL, because a short `owner/repo@ref` is looked up on the instance's default actions host (github.com). CI doesn't run on PRs opened with the job token; to get CI (and automerge), pass a personal access token to both steps ([Gitea](docs/ci.md#gitea)).
@@ -252,7 +246,7 @@ Add a `deps` job to `.gitlab-ci.yml` that downloads the release binary and runs 
 Without a `.deps.yaml`, every direct dependency is updated. A small config (replace `vX.Y.Z` in the schema modeline with your deps version):
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 version: 1
 dashboard:
   enabled: true

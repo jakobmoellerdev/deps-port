@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // namedReleases lists release names and records the names passed to the per-version lookups.

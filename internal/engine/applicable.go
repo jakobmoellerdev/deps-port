@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // BuildError is a Build failure of the files it names: one file whose patch failed, or every

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // syntheticPrimary is a Fedora-shaped primary.xml: n packages pkg-0…pkg-<n-1> with one build

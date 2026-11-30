@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // lockFile is the module lockfile next to the root MODULE.bazel.

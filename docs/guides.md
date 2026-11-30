@@ -270,6 +270,6 @@ Every status a run can print is listed under [`deps run`](reference/cli.md#deps-
 
 ## Keep deps itself current
 
-- The workflow's `uses: jakobmoellerdev/deps@vX.Y.Z` is an ordinary actions dependency, so deps proposes its own updates.
+- The workflow's `uses: open-component-model/deps@vX.Y.Z` is an ordinary actions dependency, so deps proposes its own updates.
 - `extends` entries with a `#<ref>` are updated by the [`deps-config`](reference/managers.md#deps-config) manager, so a shared organisation config moves with its tags.
 - The `# yaml-language-server: $schema=…/vX.Y.Z/deps.schema.json` modeline is editor metadata and is not updated for you: bump it with the version, or point it at a local `deps schema > deps.schema.json` ([editor support](reference/configuration.md)).

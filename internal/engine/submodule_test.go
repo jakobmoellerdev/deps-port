@@ -7,9 +7,9 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/gitsubmodules"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/gitsubmodules"
 )
 
 // fakeBranches serves branch commits by repository URL and branch.

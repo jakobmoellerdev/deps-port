@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pattern"
+	"github.com/open-component-model/deps/internal/pattern"
 )
 
 // DefaultBaseBranch is the baseBranches entry naming the repository's default branch

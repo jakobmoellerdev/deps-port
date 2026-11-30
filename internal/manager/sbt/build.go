@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	sbtds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/sbt"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	sbtds "github.com/open-component-model/deps/internal/datasource/sbt"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // build is one sbt build: the files of a root directory (its *.sbt files and those of

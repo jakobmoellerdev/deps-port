@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/prtemplate"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/prtemplate"
 )
 
 // templated sets the prTitle, prHeader and prFooter templates of a/x's update; the result has

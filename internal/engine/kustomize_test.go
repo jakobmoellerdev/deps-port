@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // headRefs is git-refs serving one default branch head.

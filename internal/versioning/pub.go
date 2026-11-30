@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // pubScheme is the versioning of Dart packages (pub_semver): strict semantic versions

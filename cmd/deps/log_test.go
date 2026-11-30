@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/logx"
 )
 
 // TestReportLayout: piped, every update gets a flat line; on a terminal the summary alone

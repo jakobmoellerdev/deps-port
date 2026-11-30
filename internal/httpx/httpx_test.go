@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // captureLog installs a default slog logger at level writing to the returned buffer.

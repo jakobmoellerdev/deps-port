@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // configurations are the dependency configurations (and platform wrappers) followed by a

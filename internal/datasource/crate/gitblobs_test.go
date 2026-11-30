@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // gitLog puts a `git` in front of PATH that appends its arguments to a file and runs the real

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // sortIdxUpdates builds updates from four managers, each listing its

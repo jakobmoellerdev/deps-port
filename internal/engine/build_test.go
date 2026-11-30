@@ -13,13 +13,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/bazel"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/gomod"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/npm"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/pep621"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/poetry"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/bazel"
+	"github.com/open-component-model/deps/internal/manager/gomod"
+	"github.com/open-component-model/deps/internal/manager/npm"
+	"github.com/open-component-model/deps/internal/manager/pep621"
+	"github.com/open-component-model/deps/internal/manager/poetry"
 )
 
 // pkgUpdate writes a package.json depending on a@1.0.0 at file under root and returns the

@@ -16,9 +16,9 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config/extendref"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/config/extendref"
+	"github.com/open-component-model/deps/internal/gitx"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // repoSpec is one --repositories entry, written <repo>[//<path>][#<ref>]: the repository

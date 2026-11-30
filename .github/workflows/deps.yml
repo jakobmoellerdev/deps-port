@@ -1,24 +1,117 @@
-# Runs deps on the GitHub mirror of git.jakob-moeller.cloud/jakobmoellerdev/deps.
-# The mirror has pull requests and issues disabled, and it is a Forgejo push mirror (every sync
-# force-pushes Forgejo's refs and prunes all others), so deps cannot open PRs here. It runs `plan`
-# instead: the same action, binary download, platform setup and resolution as on Forgejo, with
-# the updates listed in the job summary. PRs are made on Forgejo.
+# deps updates its own dependencies: nightly, after every merge to main (to rebase the open
+# update PRs), and on demand. Pull requests only get a dry run that builds deps from the PR.
+#
+# The write run authenticates as the GitHub App ocm-bot-deps (environment `deps`). Its token is a
+# `ghs_` token, so deps creates the commits through the GitHub API (`git.platformCommit: auto`) and
+# GitHub signs them, which is what the organization's signing ruleset requires. Do not set a
+# signing key here: that would turn platform commits off and the unsigned pushes would be rejected.
 name: deps
 on:
   schedule:
     - cron: "0 5 * * *"
   workflow_dispatch:
+    inputs:
+      dryRun:
+        description: "Report what would change without pushing or opening PRs"
+        type: boolean
+        default: false
+      scheduleTime:
+        description: "Evaluate the schedule time windows at this RFC 3339 time instead of now (e.g. 2026-11-15T00:30:00Z)"
+        type: string
+        default: ""
+  # Re-run right after merges (e.g. a deps PR) to rebase the other PRs; docs/ci.md#run-on-push-to-the-default-branch
   push:
     branches: [main]
+  # Preview with the PR's code: the dry-run job below; docs/ci.md#preview-on-pull-requests
+  pull_request:
+    branches: [main]
+
+# Write-enabled runs (schedule, push, dispatch) queue in one group: two of them would push the
+# same branches and the loser fails its --force-with-lease. Each dry run gets its own group; it
+# writes nothing and must not queue behind or cancel a real run.
+concurrency:
+  group: deps-${{ (github.event_name == 'pull_request' || inputs.dryRun) && format('dry-{0}', github.ref) || 'write' }}
+  cancel-in-progress: false
+  # Without this GitHub keeps one pending run per group and cancels the older one.
+  queue: max
+
 permissions:
   contents: read
+
+env:
+  DEPS_SCHEDULE_TIME: ${{ inputs.scheduleTime }}
+
 jobs:
   deps:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    environment:
+      name: ${{ !inputs.dryRun && 'deps' || '' }}
+      deployment: false
+    steps:
+      # A dry run pushes nothing, so it needs no App token: checkout and Run fall back to
+      # GITHUB_TOKEN.
+      - if: ${{ !inputs.dryRun }}
+        id: generate_token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.DEPS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.DEPS_BOT_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          # Push update branches and create the commits through the API, so GitHub signs them.
+          permission-contents: write
+          # Maintain the dependency dashboard issue.
+          permission-issues: write
+          # Open, update and close dependency-update PRs.
+          permission-pull-requests: write
+          # Bump action SHAs in .github/workflows/*.
+          permission-workflows: write
+          # Read check runs and commit statuses for the automerge fallback.
+          permission-checks: read
+          permission-statuses: read
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] intentional: deps lists, pushes and deletes its branches with the checkout's credentials
+        with:
+          # A queued run must start from the current tip of main, not from the commit that
+          # triggered it: deps refuses a write run whose HEAD is behind origin/main.
+          ref: ${{ github.ref }}
+          token: ${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}
+      - name: Run
+        uses: ./
+        with:
+          token: ${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}
+          args: run --log-level info
+          show-skipped: "true"
+          # prConcurrentLimit/prHourlyLimit are unset in .deps.yaml; don't cap a run either.
+          max-new-prs: "0"
+          dry-run: ${{ inputs.dryRun && 'true' || 'false' }}
+
+  # Builds deps from the PR and shows what it would do: `plan` on the PR (its .deps.yaml and
+  # dependencies), `preview` (how the PR changes the update PRs against the base branch), then
+  # `run --dry-run` on the base branch, which reports against its checkout (if main moves during
+  # the job, it only warns). Read-only; its own concurrency group, so it never waits for the
+  # write job.
+  dry-run:
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./
         with:
-          args: plan
-          show-skipped: true
-          log-level: info
+          path: pr
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: pr/go.mod
+          cache: true
+      - run: go build -C pr -trimpath -o "$RUNNER_TEMP/deps" ./cmd/deps
+      - run: '"$RUNNER_TEMP/deps" plan --show-skipped --log-level info --dir pr'
+      - run: '"$RUNNER_TEMP/deps" preview --log-level info --dir pr --base-dir base'
+      - run: '"$RUNNER_TEMP/deps" run --dry-run --show-skipped --log-level info --dir base --base "$BASE"'
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+          DEPS_TOKEN: ${{ github.token }}

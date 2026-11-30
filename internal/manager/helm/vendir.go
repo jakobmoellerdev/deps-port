@@ -5,9 +5,9 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // vendirFile is the file name of a vendir config (vendir's default, Renovate's pattern).

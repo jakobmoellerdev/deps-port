@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitignore"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pattern"
+	"github.com/open-component-model/deps/internal/gitignore"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/pattern"
 )
 
 // prunedDirs are never descended into.

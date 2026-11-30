@@ -3,8 +3,8 @@ package engine
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/prtemplate"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/prtemplate"
 )
 
 func TestGroupUpdatesTemplates(t *testing.T) {

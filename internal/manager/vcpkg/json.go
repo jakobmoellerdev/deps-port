@@ -5,7 +5,7 @@ import (
 	"encoding/json/jsontext"
 	"slices"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // node is a JSON value with the location of strings: span is the content between the quotes,

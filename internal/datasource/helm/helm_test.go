@@ -17,11 +17,11 @@ import (
 	"github.com/opencontainers/go-digest"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	dockerds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/docker"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/datasource"
+	dockerds "github.com/open-component-model/deps/internal/datasource/docker"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // testIndex is laid out as `helm repo index` writes it.

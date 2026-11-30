@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/bazel"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/bazel"
 )
 
 // Bazel module deps: bazel_dep versions, a git_override commit tracking the default branch

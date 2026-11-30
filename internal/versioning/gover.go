@@ -8,7 +8,7 @@ import (
 	msemver "github.com/Masterminds/semver/v3"
 	"golang.org/x/mod/module"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // goVersion is a Go module version parsed once with the syntax and ordering of

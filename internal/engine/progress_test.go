@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/piprequirements"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/piprequirements"
 )
 
 // recordProgress records the phase events; Done calls are counted per phase.

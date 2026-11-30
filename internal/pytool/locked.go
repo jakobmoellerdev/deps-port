@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pyreq"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/tomlspan"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/pyreq"
+	"github.com/open-component-model/deps/internal/tomlspan"
 )
 
 // ReadLocks records, for the deps with a range of each file (a manager.LockReader's files),

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gotool"
+	"github.com/open-component-model/deps/internal/gotool"
 )
 
 // NewForProxy returns a Source on GOPROXY=proxy (without running `go env`) whose major path

@@ -39,7 +39,7 @@ The repository ships an agent skill that runs this migration: translate, resolve
 
 ```sh
 mkdir -p .claude/skills/migrate-from-renovate   # or .agents/skills/…, ~/.claude/skills/…
-curl -fsSL 'https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/skills/migrate-from-renovate/SKILL.md?ref=main' \
+curl -fsSL 'https://raw.githubusercontent.com/open-component-model/deps/main/skills/migrate-from-renovate/SKILL.md' \
   -o .claude/skills/migrate-from-renovate/SKILL.md
 ```
 

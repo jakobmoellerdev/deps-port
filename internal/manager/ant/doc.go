@@ -1,7 +1,7 @@
 package ant
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // depWhat describes the dependency forms of every dep type.

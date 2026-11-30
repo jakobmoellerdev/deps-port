@@ -7,7 +7,7 @@ import (
 
 	msemver "github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // mavenVersion is a version ordered like Maven 3.x ComparableVersion (before the 3.9

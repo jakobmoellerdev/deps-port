@@ -11,7 +11,7 @@ maintainer: Jakob Möller <contact@jakob-moeller.com>
 description: dependency updates for GitHub, Gitea and Forgejo repositories
 section: devel
 priority: optional
-homepage: https://git.jakob-moeller.cloud/jakobmoellerdev/deps
+homepage: https://github.com/open-component-model/deps
 license: Apache-2.0
 contents:
   - src: ${BIN}/deps_linux_${GOARCH}
@@ -96,6 +96,6 @@ overrides:
 archlinux:
   packager: Jakob Möller <contact@jakob-moeller.com>
 # The RPM header records the build host (default os.Hostname()); a fixed one keeps the RPMs
-# identical across the Gitea and GitHub release builds.
+# byte-identical across release builds on different runners.
 rpm:
   buildhost: deps

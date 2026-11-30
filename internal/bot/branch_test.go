@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/gitx"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // Tips of the existing automerge branches in branchGit.

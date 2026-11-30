@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // benchManagers are the managers of the deps and rules of the large-config benchmarks.

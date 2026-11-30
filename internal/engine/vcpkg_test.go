@@ -6,10 +6,10 @@ import (
 	"slices"
 	"testing"
 
-	vcpkgds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/vcpkg"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/vcpkg"
+	vcpkgds "github.com/open-component-model/deps/internal/datasource/vcpkg"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/vcpkg"
 )
 
 // fakePorts lists port versions by registry tree (dep.Dep.Source) and port name.

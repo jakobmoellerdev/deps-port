@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // gradleAuth returns the credentials of the Gradle repository named id by Gradle's

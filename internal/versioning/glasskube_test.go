@@ -3,7 +3,7 @@ package versioning
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The expectations follow Renovate's glasskube versioning tests

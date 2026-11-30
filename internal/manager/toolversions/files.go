@@ -3,7 +3,7 @@ package toolversions
 import (
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // extractFirst returns the version of a single-version file (`.nvmrc`, `.node-version`,

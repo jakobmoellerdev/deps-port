@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // compats caches parseCompat by compat entry (nil when it does not parse): the engine rewrites

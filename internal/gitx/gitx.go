@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // Push errors, wrapped in the git error.

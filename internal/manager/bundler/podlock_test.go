@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // podStub installs a fake `pod` on PATH (shell builtins only) that logs its arguments, the

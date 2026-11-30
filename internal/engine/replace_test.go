@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/actions"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/docker"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/gomod"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/npm"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/actions"
+	"github.com/open-component-model/deps/internal/manager/docker"
+	"github.com/open-component-model/deps/internal/manager/gomod"
+	"github.com/open-component-model/deps/internal/manager/npm"
 )
 
 // movedImages lists tags of the images under their new names only (Source, the canonical

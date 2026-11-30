@@ -17,12 +17,12 @@ import (
 	"github.com/recolabs/gnata"
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonc"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/tomlspan"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/jsonc"
+	"github.com/open-component-model/deps/internal/tomlspan"
+	"github.com/open-component-model/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // JSONata mode runs a query over the parsed file, so its results carry no byte positions.

@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // bigRepo serves a repository with branches branches and tags tags over protocol v2, honoring

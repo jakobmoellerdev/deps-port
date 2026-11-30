@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/githubrunners"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/datasource/githubrunners"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // setupDatasources are the datasources of the known setup actions, sorted.

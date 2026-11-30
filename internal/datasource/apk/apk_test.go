@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // archive builds an APKINDEX.tar.gz laid out as apk-tools writes it: a gzip stream holding the

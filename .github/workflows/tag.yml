@@ -1,0 +1,46 @@
+# Creates a release tag. Humans cannot push tags: the organization's tag rulesets only let the
+# release App create them, so the tag is created through the API with an ocm-bot-release token.
+# An App installation token triggers `on: push: tags`, so release.yml starts by itself.
+name: tag
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to create on the dispatched ref (e.g. v0.20.0)"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  tag:
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    environment:
+      name: release-automation
+      deployment: false
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the version and that the tag is free
+        # Immutable Tags forbids moving a tag, so an existing one has to fail here.
+        run: |
+          set -euo pipefail
+          printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "version must be vMAJOR.MINOR.PATCH, got $VERSION" >&2; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" >/dev/null 2>&1; then
+            echo "tag $VERSION already exists" >&2; exit 1
+          fi
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: generate_token
+        with:
+          client-id: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - name: Create the tag
+        env:
+          GH_TOKEN: ${{ steps.generate_token.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" --jq '.ref + " -> " + .object.sha'

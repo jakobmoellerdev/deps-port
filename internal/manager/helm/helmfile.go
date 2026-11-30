@@ -8,8 +8,8 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // helmfileDeps extracts `releases[]` of every document of a helmfile, resolving `chart:

@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // ssoClientID is the client ansible-galaxy exchanges an offline token with at a Keycloak SSO

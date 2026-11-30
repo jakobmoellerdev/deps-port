@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/customds"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/datasource/customds"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 type schemaNode struct {
@@ -223,9 +223,9 @@ func TestSchema(t *testing.T) {
 
 func TestSchemaURL(t *testing.T) {
 	for version, want := range map[string]string{
-		"v0.4.0":                  "https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/v0.4.0/deps.schema.json",
-		"dev":                     "https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/deps.schema.json?ref=main",
-		"v0.4.0-3-g1234567-dirty": "https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/deps.schema.json?ref=main",
+		"v0.4.0":                  "https://github.com/open-component-model/deps/releases/download/v0.4.0/deps.schema.json",
+		"dev":                     "https://raw.githubusercontent.com/open-component-model/deps/main/deps.schema.json",
+		"v0.4.0-3-g1234567-dirty": "https://raw.githubusercontent.com/open-component-model/deps/main/deps.schema.json",
 	} {
 		if got := schemaURL(version); got != want {
 			t.Errorf("schemaURL(%q) = %q, want %q", version, got, want)

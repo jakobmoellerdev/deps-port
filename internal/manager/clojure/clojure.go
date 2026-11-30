@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"strings"
 
-	clojureds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/clojure"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	clojureds "github.com/open-component-model/deps/internal/datasource/clojure"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Skip reasons.

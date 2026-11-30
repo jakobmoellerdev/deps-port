@@ -1132,12 +1132,12 @@ The action downloads a released static binary instead of building from source, s
 | `token` | `${{ github.token }}` (the job token on GitHub, Gitea and Forgejo) |
 | `args` | `run` |
 | `version` | action ref if it is a release tag, else latest release |
-| `repository` | the GitHub mirror on github.com runners, the Gitea repository elsewhere (any Gitea/Forgejo or GitHub repository URL) |
+| `repository` | `https://github.com/open-component-model/deps` (any Gitea/Forgejo or GitHub repository URL) |
 | `cache` | `true`; `false` skips both cache layers and downloads every run |
 
 The action uses only `github.*` expressions, so it runs unchanged on GitHub Actions and Gitea/Forgejo with default settings. Its generated reference is [reference/action.md](reference/action.md).
 
-Releases: a `v*` tag runs the `release` job of `.forgejo/workflows/ci.yml` after the parallel `check` and `test` jobs (`task check` and `task cover`, once each). `task release:build` builds `dist/bin/deps_<os>_<arch>` for linux, darwin and windows (`.exe`) on amd64 and arm64 with `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -buildid= -X main.version=<tag>"`, packs each with `LICENSE` and the shell completions into a byte-reproducible archive (`deps_<linux|darwin>_<arch>.tar.xz`, `deps_windows_<arch>.zip`; written by `hack/archive` in Go, so the host's `xz` version cannot change the bytes) and writes `checksums.txt`; the job checks the binaries are static. Releases up to v0.6.0 shipped the bare binaries instead of archives. `task release:packages` packages the binaries with nfpm as reproducible `.deb`, `.rpm`, Arch Linux `.pkg.tar.zst` and Alpine `.apk` files (both architectures each), which the job uploads to the owner's Forgejo Debian (`stable`/`main`), RPM, Arch (`jakobmoellerdev`) and Alpine (`stable`/`main`) registries. `packaging/forge-release.sh create` publishes the archives, packages, schema and checksums; the bare binaries are not uploaded. The repository is its own Homebrew tap (`Formula/deps.rb`), which deps' own run moves to each new release with the `homebrew` manager. Attestations: the GitHub mirror's release workflow signs SLSA provenance for every file and an SPDX SBOM per Linux binary (subject: its archive) keyless (`actions/attest`); the Gitea job verifies those bundles with cosign against its byte-identical files and attaches them, since Gitea 28 has no Actions OIDC. Details: [ci.md](ci.md#releases-maintainers).
+Releases: `.github/workflows/tag.yml` creates the `v*` tag with the release App's token; the tag push runs `.github/workflows/release.yml`, which first calls `.github/workflows/ci.yml` (`check` and `test`) and then builds. `task release:build` builds `dist/bin/deps_<os>_<arch>` for linux, darwin and windows (`.exe`) on amd64 and arm64 with `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -buildid= -X main.version=<tag>"`, packs each with `LICENSE` and the shell completions into a byte-reproducible archive (`deps_<linux|darwin>_<arch>.tar.xz`, `deps_windows_<arch>.zip`; written by `hack/archive` in Go, so the host's `xz` version cannot change the bytes) and writes `checksums.txt`; the job checks the binaries are static. Releases up to v0.6.0 shipped the bare binaries instead of archives. `task release:packages` packages the binaries with nfpm as reproducible `.deb`, `.rpm`, Arch Linux `.pkg.tar.zst` and Alpine `.apk` files (both architectures each), which are attached to the release like the archives; the bare binaries are not uploaded. The repository is its own Homebrew tap (`Formula/deps.rb`), which deps' own run moves to each new release with the `homebrew` manager. Attestations: the release workflow signs SLSA provenance for every file and an SPDX SBOM per Linux binary (subject: its archive) keyless (`actions/attest`), attaches the bundles as assets and verifies the published provenance before finishing. Details: [ci.md](ci.md#releases-maintainers).
 
 ### Gitea / Forgejo workflow
 
@@ -1152,7 +1152,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: https://git.jakob-moeller.cloud/jakobmoellerdev/deps@v0.19.0   # or ./ inside this repo
+      - uses: https://github.com/open-component-model/deps@v0.19.0   # or ./ inside this repo
 ```
 
 If the job token cannot push or open PRs, or cannot read private action repos, store a PAT as a secret. Pass it to both `actions/checkout` (`token:`) and the action (`token:`).
@@ -1161,7 +1161,7 @@ Lockfile regeneration needs the package manager: the binary on `PATH`, else `npx
 
 ### GitHub workflow
 
-GitHub workflows cannot `uses:` an action hosted on Gitea. Either use the public GitHub mirror, `uses: jakobmoellerdev/deps@v0.19.0` (on github.com runners the defaults download from the mirror's releases), or download the binary directly (no Go needed):
+Either use the action, `uses: open-component-model/deps@v0.19.0` (the defaults download the binary from its releases), or download the binary directly (no Go needed):
 
 ```yaml
 on:
@@ -1176,7 +1176,7 @@ jobs:
         with:
           token: ${{ secrets.DEPS_TOKEN }}
       - run: |
-          base=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/v0.1.0
+          base=https://github.com/open-component-model/deps/releases/download/v0.1.0
           cd "$RUNNER_TEMP" && curl -fsSLO "$base/deps_linux_amd64" -O "$base/checksums.txt"
           grep ' deps_linux_amd64$' checksums.txt | sha256sum -c - && install -m 0755 deps_linux_amd64 deps
       - run: '"$RUNNER_TEMP/deps" run'
@@ -1219,7 +1219,7 @@ The complete, generated reference (every command, flag, default, environment var
 
 `plan`/`apply` update lines carry advisories as a suffix: `update  <file>:<line>  <name>  <from> -> <to>  (<type>)  security: <id>,<id>`; updates left to their own PR read `(<type>, separate PR)`.
 
-Editor support: the repository root has the generated `deps.schema.json` (`task docs` regenerates it from `deps schema`, so its `$id` is the main URL); every release attaches its own `deps.schema.json` whose `$id` is the release-asset URL (`-X main.version` picks it), and `.deps.yaml` pins it with `# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/<version>/deps.schema.json`. A SchemaStore entry is prepared in [schemastore.md](schemastore.md).
+Editor support: the repository root has the generated `deps.schema.json` (`task docs` regenerates it from `deps schema`, so its `$id` is the main URL); every release attaches its own `deps.schema.json` whose `$id` is the release-asset URL (`-X main.version` picks it), and `.deps.yaml` pins it with `# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/<version>/deps.schema.json`. A SchemaStore entry is prepared in [schemastore.md](schemastore.md).
 
 ## 8. Roadmap
 

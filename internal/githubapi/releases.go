@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 const (

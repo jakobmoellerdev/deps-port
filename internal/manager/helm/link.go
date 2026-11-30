@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // key names a repository: a Flux object (namespace, name) or a k0s or Helmsman alias (name

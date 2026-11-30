@@ -11,10 +11,10 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/logx"
 )
 
 // maxAnnotations is how many error, how many warning and how many notice annotations GitHub

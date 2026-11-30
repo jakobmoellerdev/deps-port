@@ -18,13 +18,13 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/gitx"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // Git is the git plumbing the bot needs; implemented by gitx.Repo, and for git.platformCommit by

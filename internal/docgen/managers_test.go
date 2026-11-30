@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 func TestManagers(t *testing.T) {

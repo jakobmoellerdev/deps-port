@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // bigLock is a Cargo.lock of n crates.io packages, the size of a large workspace's.

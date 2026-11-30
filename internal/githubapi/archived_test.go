@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // TestArchived asks up to 100 repositories per GraphQL query; a repository the API does not

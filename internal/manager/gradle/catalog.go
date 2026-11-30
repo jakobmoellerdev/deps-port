@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/tomlspan"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/tomlspan"
 )
 
 // richKeys are the fields of a rich version table.

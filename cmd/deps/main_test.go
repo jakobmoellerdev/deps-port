@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 const (

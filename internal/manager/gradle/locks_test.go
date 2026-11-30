@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 func TestLockRoots(t *testing.T) {

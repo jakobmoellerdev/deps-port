@@ -4,8 +4,8 @@ import (
 	"maps"
 	"slices"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/registry"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/manager/registry"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // managers are the managers of the registry in discovery order, the custom manager last.

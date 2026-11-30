@@ -1,4 +1,4 @@
-module git.jakob-moeller.cloud/jakobmoellerdev/deps
+module github.com/open-component-model/deps
 
 go 1.27.0
 

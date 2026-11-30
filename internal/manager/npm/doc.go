@@ -1,7 +1,7 @@
 package npm
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // depSource and depSources are the datasources of dependency-section and override values.

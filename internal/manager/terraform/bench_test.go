@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // BenchmarkExtract extracts every fixture its manager matches, per syntax: Terraform HCL

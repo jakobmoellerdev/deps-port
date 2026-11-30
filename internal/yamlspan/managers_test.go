@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/crossplane"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/docker"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/droneci"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/glasskube"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/helm"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/crossplane"
+	"github.com/open-component-model/deps/internal/manager/docker"
+	"github.com/open-component-model/deps/internal/manager/droneci"
+	"github.com/open-component-model/deps/internal/manager/glasskube"
+	"github.com/open-component-model/deps/internal/manager/helm"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // discardLogs drops the log lines the managers write for the files they cannot parse, which

@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config/extendref"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/config/extendref"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // fakeFetcher serves extended files by Extend.String(), counting fetches. The loader reads

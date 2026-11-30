@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/bot"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/bot"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/engine"
 )
 
 func TestRunResultMergesBases(t *testing.T) {

@@ -9,9 +9,9 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/prtemplate"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/prtemplate"
 )
 
 // toOmap converts a decoded YAML node into the translator's values: mappings to omap, lists

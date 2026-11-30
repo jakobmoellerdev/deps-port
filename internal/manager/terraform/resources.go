@@ -3,9 +3,9 @@ package terraform
 import (
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/docker"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/helm"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager/docker"
+	"github.com/open-component-model/deps/internal/manager/helm"
 )
 
 // DepTypes of provider blocks and of resources that are not named after their resource type.

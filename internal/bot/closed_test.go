@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // closedFixture is the bot fixture with a/x's update to version in bucket (b/y's when b is

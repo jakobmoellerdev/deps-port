@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/tomlspan"
+	"github.com/open-component-model/deps/internal/tomlspan"
 )
 
 // TestDepTablesOrderAndStop pins the document order of depTables and that it stops as soon as

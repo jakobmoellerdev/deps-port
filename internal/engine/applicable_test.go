@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // BuildApplicable leaves out the updates a post-processor finds inapplicable instead of

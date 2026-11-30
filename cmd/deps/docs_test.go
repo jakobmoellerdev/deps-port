@@ -13,9 +13,9 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // generateDocs runs the hidden docs command into a temp dir and returns it.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // requests-2.34.2.json: curl -s https://pypi.org/pypi/requests/2.34.2/json (fetched

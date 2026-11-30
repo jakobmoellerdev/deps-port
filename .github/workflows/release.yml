@@ -1,11 +1,10 @@
-# Publishes each v* release on the GitHub mirror too, so GitHub runners download the action's
-# binary from github.com. The tag arrives through the Forgejo push mirror; tests already ran on
-# Forgejo for that commit, so this only builds, writes the notes, attests and publishes.
+# Publishes a v* release: builds the archives and packages, writes the notes, attests and
+# publishes. This is the only release path; a tag is created with tag.yml, which the organization's
+# tag ruleset allows only the release App to do.
 #
 # The release files are attested keyless with Sigstore (SLSA build provenance for every file, an
 # SPDX SBOM of each Linux binary for the archive that ships it). The bundles are release assets
-# too; the Forgejo release job verifies them against its own byte-identical build and attaches them
-# there (packaging/attest-from-github.sh).
+# too, so `gh attestation verify --bundle <asset>.sigstore.json` works offline.
 name: release
 on:
   push:
@@ -20,8 +19,12 @@ permissions:
   id-token: write # Sigstore signing certificate from Fulcio
   attestations: write # store the attestations in the repository's attestations API
 jobs:
+  # The tag is only published if the checks of its commit pass.
+  ci:
+    uses: ./.github/workflows/ci.yml
   release:
-    runs-on: ubuntu-latest
+    needs: [ci]
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -126,3 +129,9 @@ jobs:
           else
             gh release create "$TAG" --verify-tag --title "$TAG" --notes-file dist/RELEASE_NOTES.md "${files[@]}"
           fi
+      - name: Verify the published attestation
+        # The release is public at this point; this proves the provenance of a published asset
+        # resolves against this repository.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify dist/deps_linux_amd64.tar.xz -R "$GITHUB_REPOSITORY"

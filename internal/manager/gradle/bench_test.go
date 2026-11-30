@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // scriptFixture is a Groovy or Kotlin build script or source of testdata.

@@ -1,6 +1,6 @@
 package toolversions
 
-import "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+import "github.com/open-component-model/deps/internal/versioning"
 
 // validUnder reports whether v is a version of the versioning scheme name (a tool's
 // versioning, see tool).

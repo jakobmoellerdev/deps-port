@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // TerragruntLocker is the terragrunt post-processor (engine.PostProcessor and

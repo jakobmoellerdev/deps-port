@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // BenchmarkExtract extracts the setup.py fixtures and one with a module docstring and an

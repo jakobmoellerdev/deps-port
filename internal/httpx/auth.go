@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // staticUser is the Basic auth user sent with platform tokens; GitHub, Gitea and Forgejo accept it.

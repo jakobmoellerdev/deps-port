@@ -13,13 +13,13 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/actions"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/gomod"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/npm"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/actions"
+	"github.com/open-component-model/deps/internal/manager/gomod"
+	"github.com/open-component-model/deps/internal/manager/npm"
 )
 
 func sha(s string) string {

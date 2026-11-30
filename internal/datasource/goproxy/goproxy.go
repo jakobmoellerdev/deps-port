@@ -24,10 +24,10 @@ import (
 	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gotool"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/gotool"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // Source resolves module versions once per module path per run.

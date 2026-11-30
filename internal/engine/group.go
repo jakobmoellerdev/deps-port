@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/prtemplate"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/prtemplate"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Group is the updates that become one branch and one pull request: all updates of one

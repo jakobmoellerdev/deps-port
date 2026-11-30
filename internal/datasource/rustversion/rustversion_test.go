@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // testdata/manifests.txt is https://static.rust-lang.org/manifests.txt (2026-11-05) trimmed to

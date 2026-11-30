@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // repoPaths returns the slash path of every file of this repository, the mix discovery sees.

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // suffixManager matches every file named go.mod; only Match is used by discover.

@@ -3,8 +3,8 @@ package manager
 import (
 	"errors"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 // IsSHA256 reports whether s is a hex-encoded SHA-256 sum.

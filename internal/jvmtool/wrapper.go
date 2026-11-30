@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jvmtool/properties"
+	"github.com/open-component-model/deps/internal/jvmtool/properties"
 )
 
 // Wrapper files, as slash paths relative to the project directory.

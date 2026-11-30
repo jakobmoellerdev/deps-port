@@ -12,8 +12,8 @@ import (
 
 	"github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // ReadLocks records the version the workspace's Cargo.lock (Locker.Scope) locks each registry

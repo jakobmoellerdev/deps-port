@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // The toolchain cargo runs with is the pinned rust of a mise config at or above the workspace

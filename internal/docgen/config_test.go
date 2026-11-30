@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonschema"
+	"github.com/open-component-model/deps/internal/jsonschema"
 )
 
 type fakeConfig struct {

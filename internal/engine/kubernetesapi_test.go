@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/kubernetesapi"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/kubernetes"
+	"github.com/open-component-model/deps/internal/datasource/kubernetesapi"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/kubernetes"
 )
 
 // TestKubernetesAPI checks that an apiVersion updates within its API group, never gets a

@@ -13,7 +13,7 @@ import (
 	"regexp"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // securityPassphrase decrypts the master password of settings-security.xml (Maven's

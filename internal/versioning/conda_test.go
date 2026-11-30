@@ -3,7 +3,7 @@ package versioning
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The orderings and spec matches below were checked against conda's VersionOrder and

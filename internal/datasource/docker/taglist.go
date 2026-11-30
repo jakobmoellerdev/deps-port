@@ -16,7 +16,7 @@ import (
 	"github.com/oras-project/oras-go/v3/registry/remote"
 	"github.com/oras-project/oras-go/v3/registry/remote/errcode"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // tagMeta is what a tags/list `manifest` map says about a tag: the digest of the manifest it

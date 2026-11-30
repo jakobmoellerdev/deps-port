@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/logx"
 )
 
 // File headers win over added/removed lines; context and the no-newline marker stay plain;

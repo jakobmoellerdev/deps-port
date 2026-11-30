@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // server serves the recorded Galaxy responses (testdata, from galaxy.ansible.com) by request

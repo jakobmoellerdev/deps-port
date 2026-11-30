@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 func TestNewAuthStatic(t *testing.T) {

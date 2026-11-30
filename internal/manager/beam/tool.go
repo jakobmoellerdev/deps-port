@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // hexScheme orders and validates Hex versions.

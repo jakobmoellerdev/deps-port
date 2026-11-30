@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The expectations below follow composer/semver (VersionParser, Comparator) as documented at

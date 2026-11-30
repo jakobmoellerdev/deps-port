@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // slowRepo serves one Packages.gz per component, each after delay, and reports the highest

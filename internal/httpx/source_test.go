@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // Each credential source is noted at info level, once per host and source, without the

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // awsShapedVersions is a provider /versions document shaped like hashicorp/aws: 700

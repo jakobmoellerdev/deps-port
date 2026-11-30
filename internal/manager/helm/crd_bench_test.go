@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // repoYAML returns the slash path and content of every YAML file of this repository.

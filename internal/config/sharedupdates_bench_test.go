@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // BenchmarkPolicySharedUpdates resolves policies against ~30 rules for deps of three

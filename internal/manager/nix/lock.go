@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // nixpkgsRepo is the repository of the NixOS channels and of nixpkgs-versioned inputs.

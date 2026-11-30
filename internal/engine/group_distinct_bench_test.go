@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // BenchmarkGroupUpdatesDistinctNames groups one 1000-update policy group

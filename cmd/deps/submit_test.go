@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/depgraph"
+	"github.com/open-component-model/deps/internal/depgraph"
 )
 
 func TestSubmit(t *testing.T) {

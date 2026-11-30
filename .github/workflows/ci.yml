@@ -1,0 +1,51 @@
+# The checks of every pull request and of main: `task check` (lint, fmt, tidy, docs drift) and
+# `task cover` (race tests with the coverage gate). release.yml calls this workflow, so the commit
+# behind a release tag is checked before anything is published.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # release.yml gates on this workflow; tags are checked there, not by a second run here.
+  workflow_call:
+# A newer push to the same PR or branch cancels the superseded run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  # check and test run as parallel jobs; both are required status checks on main.
+  check:
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52 # v3.0.0
+        with:
+          repo-token: ${{ github.token }}
+      # The pinned golangci-lint binary (task lint:install), so it is not downloaded on every
+      # run. One cache entry per version.
+      - id: lint
+        run: |
+          echo "version=$(sed -n 's/^GOLANGCI_LINT_VERSION=//p' .env)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/deps-tools/golangci-lint-${{ steps.lint.outputs.version }}
+          key: golangci-lint-${{ steps.lint.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+      - run: task check
+  test:
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52 # v3.0.0
+        with:
+          repo-token: ${{ github.token }}
+      - run: task cover

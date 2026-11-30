@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // The first run after the branch names lost their manager segment opens the PRs of the new

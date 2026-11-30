@@ -112,12 +112,12 @@ import (
 	cvss31 "github.com/pandatix/go-cvss/31"
 	cvss40 "github.com/pandatix/go-cvss/40"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	mavends "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/maven"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pyreq"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource"
+	mavends "github.com/open-component-model/deps/internal/datasource/maven"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/pyreq"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 const (

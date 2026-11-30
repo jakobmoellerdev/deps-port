@@ -13,12 +13,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/bot"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/renovate"
+	"github.com/open-component-model/deps/internal/bot"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/renovate"
 )
 
 // summary is the end-of-run overview of plan, apply and run: the updates grouped by PR (the

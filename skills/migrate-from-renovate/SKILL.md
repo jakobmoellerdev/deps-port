@@ -1,17 +1,17 @@
 ---
 name: migrate-from-renovate
-description: Migrate a repository from Renovate to deps (git.jakob-moeller.cloud/jakobmoellerdev/deps). Use when asked to replace Renovate with deps, translate renovate.json/renovate.json5/.renovaterc into .deps.yaml, run deps from an existing Renovate config, or review what of a Renovate config deps cannot express.
+description: Migrate a repository from Renovate to deps (github.com/open-component-model/deps). Use when asked to replace Renovate with deps, translate renovate.json/renovate.json5/.renovaterc into .deps.yaml, run deps from an existing Renovate config, or review what of a Renovate config deps cannot express.
 ---
 
 # Migrate a repository from Renovate to deps
 
 deps can read the Renovate config itself. `deps migrate` writes it as a commented `.deps.yaml`; `deps plan|apply|run|explain --renovate` run from the Renovate config directly. Both use the same translator, so a migrated file behaves exactly like compatibility mode. Your job is to run the translation, resolve what it reports, prove the result on the real repository, and cut over without two bots fighting over the same branches.
 
-Reference while working, fetch when you need it: the migration guide `https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/docs/migrating-from-renovate.md?ref=main` ("What compatibility mode cannot translate", behavior differences, a worked example for open-component-model), the option mapping `https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/docs/reference/renovate-options.md?ref=main`, the config reference `https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/docs/reference/configuration.md?ref=main`, and `deps help environment` / `deps migrate --help` locally.
+Reference while working, fetch when you need it: the migration guide `https://raw.githubusercontent.com/open-component-model/deps/main/docs/migrating-from-renovate.md` ("What compatibility mode cannot translate", behavior differences, a worked example for open-component-model), the option mapping `https://raw.githubusercontent.com/open-component-model/deps/main/docs/reference/renovate-options.md`, the config reference `https://raw.githubusercontent.com/open-component-model/deps/main/docs/reference/configuration.md`, and `deps help environment` / `deps migrate --help` locally.
 
 ## 0. Preconditions
 
-- A deps binary with `deps migrate` on PATH (`deps migrate --help` must work; v0.3.0 and older lack it). Install the newest release (`docs/install.md`), or build the default branch: `go install git.jakob-moeller.cloud/jakobmoellerdev/deps/cmd/deps@main`.
+- A deps binary with `deps migrate` on PATH (`deps migrate --help` must work; v0.3.0 and older lack it). Install the newest release (`docs/install.md`), or build the default branch: `go install github.com/open-component-model/deps/cmd/deps@main`.
 - A checkout of the target repository at the tip of its default branch, with an `origin` remote (needed for `local>` presets).
 - Tokens for lookups, as for any deps run: `DEPS_GITHUB_COM_TOKEN=$(gh auth token)` avoids GitHub rate limits; private registries use the variables in `deps help environment`. Renovate `hostRules` are **not** translated; map each one to an environment variable or credential helper.
 - Never edit or delete the Renovate config during the migration. It stays the source of truth until cutover.

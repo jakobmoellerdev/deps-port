@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // waitFixture returns the fixture with only the a/x update, whose PR waits with mode.

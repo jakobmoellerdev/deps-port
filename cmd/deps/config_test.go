@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/docgen"
 )
 
 func TestConfigCheck(t *testing.T) {

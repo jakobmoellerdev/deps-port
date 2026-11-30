@@ -22,12 +22,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	forgeds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/forge"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/githubapi"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource"
+	forgeds "github.com/open-component-model/deps/internal/datasource/forge"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/githubapi"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 const (

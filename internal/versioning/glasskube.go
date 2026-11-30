@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // glasskubeVersion is a Glasskube package version (Renovate's `glasskube` versioning): SemVer

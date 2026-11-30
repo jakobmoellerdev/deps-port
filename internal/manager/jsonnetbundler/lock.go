@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // vendorDir is jb's default package directory (--jsonnetpkg-home), regenerated when the

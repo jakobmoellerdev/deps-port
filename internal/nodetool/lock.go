@@ -15,9 +15,9 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonc"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/jsonc"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 // Want is one dependency whose locked version ReadLocked looks up.

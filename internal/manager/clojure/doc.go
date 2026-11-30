@@ -1,8 +1,8 @@
 package clojure
 
 import (
-	clojureds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/clojure"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	clojureds "github.com/open-component-model/deps/internal/datasource/clojure"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // leinWhat describes the dependency vectors of the Leiningen dep types.

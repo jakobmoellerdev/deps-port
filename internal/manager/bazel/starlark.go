@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // Token kinds of the Starlark subset MODULE.bazel files are written in.

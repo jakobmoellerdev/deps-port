@@ -7,8 +7,8 @@ import (
 
 	"github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 // setVersion records the version v found at span. A dynamic version (`1.+`, `[1.0,2.0)`,

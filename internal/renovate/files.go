@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
+	"github.com/open-component-model/deps/internal/config"
 )
 
 // ConfigFileNames are the repository config files Renovate reads, in lookup order

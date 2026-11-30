@@ -16,10 +16,10 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // FileChange is the new content of one file. Path is a slash path relative to the root;

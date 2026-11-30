@@ -110,7 +110,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26 # package-lock.json regeneration (npm via npx at packageManager's version)
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         with:
           token: ${{ steps.app.outputs.token || github.token }}
           version: v0.19.0 # keep this when pin: digest rewrites the ref above to a SHA

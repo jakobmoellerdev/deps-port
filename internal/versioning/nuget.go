@@ -8,7 +8,7 @@ import (
 
 	msemver "github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // nugetVersion is a NuGet version (NuGetVersion): one to four dot-separated numeric parts

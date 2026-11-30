@@ -3,7 +3,7 @@ package datasource
 import (
 	"fmt"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // UnsupportedDigest is the error a datasource named name returns from Digest when its

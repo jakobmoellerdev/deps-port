@@ -67,8 +67,7 @@ inputs:
       Repository URL the release is downloaded from. A Gitea/Forgejo URL finds the latest release via
       `<host>/api/v1/repos/<repo>/releases/latest`; a GitHub URL via api.github.com, and on github.com
       runners the assets are fetched with `gh release download` and the job token, so private
-      repositories work. Default: https://github.com/jakobmoellerdev/deps on github.com runners,
-      https://git.jakob-moeller.cloud/jakobmoellerdev/deps elsewhere.
+      repositories work. Default: https://github.com/open-component-model/deps.
     default: ""
   use-preinstalled:
     description: >-
@@ -141,13 +140,10 @@ runs:
           Linux/aarch64|Linux/arm64) arch=arm64 ;;
           *) echo "deps: unsupported runner $(uname -s)/$(uname -m); only linux/amd64 and linux/arm64 are released" >&2; exit 1 ;;
         esac
-        # Releases are published on both forges; GitHub runners can't always reach the Gitea
-        # instance (its edge blocks datacenter traffic), so github.com jobs use the mirror.
+        # The releases live on github.com; a self-hosted consumer can point `repository` at a
+        # mirror on its own Gitea or Forgejo instance instead.
         if [ -z "$REPOSITORY" ]; then
-          case "$SERVER_URL" in
-            https://github.com) REPOSITORY=https://github.com/jakobmoellerdev/deps ;;
-            *) REPOSITORY=https://git.jakob-moeller.cloud/jakobmoellerdev/deps ;;
-          esac
+          REPOSITORY=https://github.com/open-component-model/deps
         fi
         repo="${REPOSITORY%/}"
         host="${repo%/*/*}"; path="${repo#"$host"/}"

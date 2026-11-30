@@ -15,8 +15,8 @@ import (
 	"testing/iotest"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonscan"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/jsonscan"
 )
 
 // The decoders before they consumed members with ReadValue, kept to check that the results

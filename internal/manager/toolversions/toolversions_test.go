@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/hexpmbob"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/rustversion"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/datasource/hexpmbob"
+	"github.com/open-component-model/deps/internal/datasource/rustversion"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 // want is an expected dep; ver is also the expected span text of an updatable dep.

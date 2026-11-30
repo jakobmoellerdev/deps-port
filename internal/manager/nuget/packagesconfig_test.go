@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 func TestPackagesConfig(t *testing.T) {

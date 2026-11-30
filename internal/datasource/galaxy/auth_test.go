@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // hub is a private Automation Hub: every API request needs `Authorization: want`; /sso

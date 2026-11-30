@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/githubapi"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/githubapi"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // Page sizes of the one release page listed per repository: GitHub and GitLab allow 100,

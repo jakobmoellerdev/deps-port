@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Ranges implements Edits and manager.RangeUpdater with the package's Edits, InRange and

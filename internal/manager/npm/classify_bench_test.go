@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // BenchmarkClassifyScanExtract extracts a package.json with 100 dependencies in the

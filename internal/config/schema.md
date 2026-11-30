@@ -13,10 +13,10 @@ Sections must not contain "## " headings; links are relative to docs/reference/.
 The JSON Schema printed by `deps schema` is the authoritative key list; this page is generated from it, and the repository root has a copy as `deps.schema.json`. For editor completion and hover documentation (yaml-language-server, e.g. the VS Code YAML extension), start the file with:
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 ```
 
-Replace `vX.Y.Z` with your deps version (`deps version`, or the action's `version:`): every release after v0.3.0 carries its schema as the `deps.schema.json` asset (listed in `checksums.txt`), whose `$id` is that URL, so the editor checks exactly the keys your deps accepts; bump the modeline together with deps. To follow the development version instead, use `https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/deps.schema.json?ref=main`, or point `$schema` at a local copy (`deps schema > deps.schema.json`, then `# yaml-language-server: $schema=./deps.schema.json`).
+Replace `vX.Y.Z` with your deps version (`deps version`, or the action's `version:`): every release after v0.3.0 carries its schema as the `deps.schema.json` asset (listed in `checksums.txt`), whose `$id` is that URL, so the editor checks exactly the keys your deps accepts; bump the modeline together with deps. To follow the development version instead, use `https://raw.githubusercontent.com/open-component-model/deps/main/deps.schema.json`, or point `$schema` at a local copy (`deps schema > deps.schema.json`, then `# yaml-language-server: $schema=./deps.schema.json`).
 
 **Loading and validation.**
 
@@ -31,7 +31,7 @@ Replace `vX.Y.Z` with your deps version (`deps version`, or the action's `versio
 **Example** using most keys:
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 version: 1
 schedule: ["0 5 * * 1-5"]          # create PRs in the weekday run (a cron of the workflow)
 pin: digest                         # pin actions to SHAs and images to digests
@@ -236,7 +236,7 @@ on:
 ```
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 rules:
   - updateTypes: [digest, pin]
     group: digest-pins

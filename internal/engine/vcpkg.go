@@ -1,9 +1,9 @@
 package engine
 
 import (
-	vcpkgds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/vcpkg"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/vcpkg"
+	vcpkgds "github.com/open-component-model/deps/internal/datasource/vcpkg"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager/vcpkg"
 )
 
 // vcpkgBaselines returns the index in todo of every vcpkg registry baseline dep by its

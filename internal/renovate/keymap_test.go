@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
+	"github.com/open-component-model/deps/internal/config"
 )
 
 // converted are the top-level and rule keys the translator handles by hand that have no row

@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // fakeOSV serves /v1/querybatch from results (keyed by "ecosystem|name|version|pageToken")

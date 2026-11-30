@@ -12,10 +12,10 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 type initOpts struct {

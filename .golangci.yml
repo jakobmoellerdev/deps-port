@@ -66,4 +66,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - git.jakob-moeller.cloud/jakobmoellerdev/deps
+        - github.com/open-component-model/deps

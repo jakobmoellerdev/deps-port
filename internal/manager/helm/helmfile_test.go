@@ -3,7 +3,7 @@ package helm
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 func TestHelmfileDeps(t *testing.T) {

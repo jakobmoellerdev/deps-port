@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pyreq"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/pyreq"
 )
 
 // Hashes returns the sha256 digests (lowercase hex, sorted, unique) of the files of version of

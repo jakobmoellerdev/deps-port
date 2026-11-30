@@ -1,11 +1,11 @@
 package engine
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/custom"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/registry"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/custom"
+	"github.com/open-component-model/deps/internal/manager/registry"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // Managers returns the managers enabled by cfg, in discovery order: the built-in managers

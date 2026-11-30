@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // DashboardOptions configure the dependency dashboard issue.
@@ -203,7 +203,7 @@ func dashboardItems(actions []Action) dashboardLists {
 // dashboardMaxBytes; every checkbox is unticked again.
 func renderDashboard(sections []dashboardSection, errs []error) string {
 	w := &budget{left: dashboardMaxBytes - len(dashboardMarker) - 2}
-	w.text("This issue lists the dependency updates [deps](https://git.jakob-moeller.cloud/jakobmoellerdev/deps) manages. Tick a checkbox to make the next run act on it.\n")
+	w.text("This issue lists the dependency updates [deps](https://github.com/open-component-model/deps) manages. Tick a checkbox to make the next run act on it.\n")
 	for _, sec := range sections {
 		l := dashboardItems(sec.actions)
 		l.deprecated = warningLines(sec.warns, engine.WarnDeprecated)

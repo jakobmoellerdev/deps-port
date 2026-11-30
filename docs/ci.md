@@ -108,7 +108,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           token: ${{ steps.app.outputs.token }}
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         with:
           token: ${{ steps.app.outputs.token }}
           show-skipped: true
@@ -130,7 +130,7 @@ Pass the token to **both** steps:
 **Only `GITHUB_TOKEN`:** if you can't create an App or PAT, exclude workflow-file updates so the pushes succeed, and accept that CI on the PRs needs an approval each time (so automerge isn't automatic):
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 rules:
   - managers: [github-actions]
     ignore: true
@@ -161,7 +161,7 @@ permissions:
   issues: write # only for dashboard.enabled
 ```
 
-**Where the action comes from.** `uses: jakobmoellerdev/deps@…` resolves to [github.com/jakobmoellerdev/deps](https://github.com/jakobmoellerdev/deps), the public push mirror of the Forgejo repository, so any workflow can use it. The defaults download the binary from the mirror's releases.
+**Where the action comes from.** `uses: open-component-model/deps@…` resolves to [github.com/open-component-model/deps](https://github.com/open-component-model/deps), so any workflow can use it. The defaults download the binary from that repository's releases.
 
 ### Commit identity of the App
 
@@ -189,19 +189,19 @@ If the action repository isn't reachable, install the binary with `go install` t
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: stable
-      - run: go install git.jakob-moeller.cloud/jakobmoellerdev/deps/cmd/deps@v0.19.0
+      - run: go install github.com/open-component-model/deps/cmd/deps@v0.19.0
       - run: deps run --show-skipped --log-level info
         env:
           DEPS_TOKEN: ${{ steps.app.outputs.token }}
 ```
 
-Don't download from `git.jakob-moeller.cloud` on GitHub-hosted runners: its edge blocks GitHub's datacenter IPs (HTTP 403). The module proxy serves the module, and the mirror's releases serve the binaries.
+The module proxy serves the module, so this works on runners that cannot reach github.com's release downloads.
 
 ### GitHub Enterprise Server
 
 deps detects GHES from `GITHUB_ACTIONS=true` with the runner's `GITHUB_SERVER_URL` and `GITHUB_API_URL`.
 
-- **Getting the action.** Mirror `jakobmoellerdev/deps` into the instance, or use [Without the action](#without-the-action). If the instance can't reach github.com, point `repository:` at a mirror that publishes the release assets.
+- **Getting the action.** Mirror `open-component-model/deps` into the instance, or use [Without the action](#without-the-action). If the instance can't reach github.com, point `repository:` at a mirror that publishes the release assets.
 - **Default actions host.** Short `owner/repo@ref` actions are looked up on github.com. If your workflows reference actions on the GHES instance instead, set [`actions.defaultHost`](reference/configuration.md#actionsdefaulthost).
 
 ## Gitea
@@ -227,13 +227,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: https://git.jakob-moeller.cloud/jakobmoellerdev/deps@v0.19.0
+      - uses: https://github.com/open-component-model/deps@v0.19.0
         with:
           show-skipped: true
           log-level: info
 ```
 
-**`uses:` needs the full URL.** A short `jakobmoellerdev/deps@v0.19.0` is resolved against the instance's `DEFAULT_ACTIONS_URL`, which is github.com by default. This repository's own workflow (`.forgejo/workflows/deps.yml`) is this example plus the bot token, signing key and identity, pinned to the latest release; deps opens the PR that bumps that pin after each release. It also has a `dry-run` job for pull requests ([Preview on pull requests](#preview-on-pull-requests)).
+**`uses:` needs the full URL.** A short `open-component-model/deps@v0.19.0` is resolved against the instance's `DEFAULT_ACTIONS_URL`, which is github.com by default. This repository's own workflow (`.github/workflows/deps.yml`) runs the action from the checkout (`uses: ./`) with a GitHub App token. It also has a `dry-run` job for pull requests ([Preview on pull requests](#preview-on-pull-requests)).
 
 **The job token (`GITEA_TOKEN`).** Its permissions come from:
 
@@ -252,7 +252,7 @@ When CI must run on deps PRs (for [automerge](#automerge)), or a private reposit
       - uses: actions/checkout@v7.0.1
         with:
           token: ${{ secrets.DEPS_TOKEN }}
-      - uses: https://git.jakob-moeller.cloud/jakobmoellerdev/deps@v0.19.0
+      - uses: https://github.com/open-component-model/deps@v0.19.0
         with:
           token: ${{ secrets.DEPS_TOKEN }}
 ```
@@ -288,7 +288,7 @@ jobs:
     runs-on: docker # a label of your runner
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: https://git.jakob-moeller.cloud/jakobmoellerdev/deps@v0.19.0
+      - uses: https://github.com/open-component-model/deps@v0.19.0
 ```
 
 - **Detection.** deps detects Forgejo from `FORGEJO_ACTIONS=true` and reads `FORGEJO_SERVER_URL`, `FORGEJO_API_URL` and `FORGEJO_REPOSITORY`, falling back to the `GITHUB_*` names. API calls use the Gitea-compatible `/api/v1`.
@@ -313,7 +313,7 @@ deps:
     DEPS_VERSION: v0.19.0
   script:
     - |
-      base=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/$DEPS_VERSION
+      base=https://github.com/open-component-model/deps/releases/download/$DEPS_VERSION
       (cd /tmp && curl -fsSLO "$base/deps_linux_amd64.tar.xz" -O "$base/checksums.txt" &&
         sha256sum -c --ignore-missing checksums.txt && tar -xJf deps_linux_amd64.tar.xz -C /usr/local/bin deps)
     # The job token can't push: push with the deps token instead.
@@ -366,7 +366,7 @@ Add a pipeline schedule (*Build → Pipeline schedules*) on the default branch, 
        with:
          username: ${{ vars.DOCKERHUB_USERNAME }}
          password: ${{ secrets.DOCKERHUB_TOKEN }}
-     - uses: jakobmoellerdev/deps@v0.19.0
+     - uses: open-component-model/deps@v0.19.0
      ```
 5. **Go modules.** `go` itself, through `GOPRIVATE`, `GONOPROXY`, `GOPROXY` and git credentials. Private modules need `GOPRIVATE` set in the job, and git credentials for their host. The checkout's credentials cover only the platform host; for other hosts use, e.g., `git config --global url."https://x-access-token:${TOKEN}@host/".insteadOf "https://host/"`.
 
@@ -396,7 +396,7 @@ deps builds its git commits with `git commit-tree`, which signs only when asked 
       - uses: actions/checkout@v7.0.1
         with:
           token: ${{ secrets.DEPS_BOT_TOKEN }}
-      - uses: jakobmoellerdev/deps@vX.Y.Z # signing needs a release newer than v0.1.0
+      - uses: open-component-model/deps@vX.Y.Z # signing needs a release newer than v0.1.0
         with:
           token: ${{ secrets.DEPS_BOT_TOKEN }}
           signing-key: ${{ secrets.DEPS_SIGNING_KEY }}
@@ -437,7 +437,7 @@ To keep deps' branches fast-forwardable when other changes land first, set [`reb
 With `--log-level info`, deps logs the chosen host as `actions default host host=<h> source=<s>`. For an instance whose `DEFAULT_ACTIONS_URL` is, e.g., `https://gitea.com`, add this to the config:
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 actions:
   defaultHost: gitea.com
 ```
@@ -505,7 +505,7 @@ The [`gitlabci`](reference/managers.md#gitlabci) manager resolves `include: {pro
 With `--log-level info`, deps logs it as `gitlab url url=<u> source=<config|env|platform|default>`.
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 gitlabci:
   url: https://gitlab.example.com
 ```
@@ -524,7 +524,7 @@ A platform token (`DEPS_TOKEN` and friends) for the same host takes precedence o
 To keep release branches updated next to the default branch, list them in [`baseBranches`](reference/configuration.md#basebranches) (Renovate's `baseBranchPatterns`, Dependabot's `target-branch` per update entry). One job handles them all; check out the default branch as usual:
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 baseBranches: [$default, '/^release\/v\d+$/']
 rules:
   - baseBranches: ['/^release\//']   # only patches on release branches
@@ -576,7 +576,7 @@ jobs:
   deps:
     runs-on: ubuntu-latest
     steps:
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         with:
           token: ${{ secrets.DEPS_TOKEN }} # write access to every repository
           args: run --repositories my-org/*,other-org/tool
@@ -612,7 +612,7 @@ on:
 ```
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 schedule: ["0 5 * * *"] # default for every dep
 rules:
   - names: ["k8s.io/**"]
@@ -642,7 +642,7 @@ on:
 ```
 
 ```yaml
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 timezone: Europe/Berlin
 schedule: ["after 10pm and before 5am every weekday", "every weekend"] # outside office hours
 rules:
@@ -803,7 +803,7 @@ rules:
 [`rules[].postUpgradeTasks`](reference/configuration.md#rulespostupgradetasks) (e.g. `["go generate ./..."]`) run only when the workflow allows their commands with the `allow-tasks` input (`DEPS_ALLOW_TASKS`, `--allow-tasks`): one pattern per line, matched against the whole command. `*` matches any text except command chaining and substitution (`;`, `&`, `|`, backticks, `$(`, line breaks), so `make *` allows `make docs` but not `make docs; curl …` or `make $(id)`; operators written in the pattern match literally (`echo * >> deps.txt`), and the pattern `*` alone allows every command. A PR with a command no pattern allows fails instead of missing its generated files. Install the tools the commands need in a step before deps.
 
 ```yaml
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         with:
           allow-tasks: |
             go generate ./...
@@ -878,7 +878,7 @@ GitHub rejects a step summary larger than 1 MiB as a whole, so deps keeps the fi
 The action has outputs with the counts of the run (`updates`, `prs`, `created`, `updated`, `closed`, `automerged`, `errors`) and `report`, the path of a JSON file with the whole result: every PR with its updates, status and link, the held-back releases, the skip reasons and the errors with their file and line. The fields are listed in `deps help output`. Later steps can use them, for example to notify on new PRs or on errors:
 
 ```yaml
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         id: deps
         continue-on-error: true # keep going on lookup errors; the next step decides
         with:
@@ -912,7 +912,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: jakobmoellerdev/deps@v0.19.0 # full URL on Gitea/Forgejo
+      - uses: open-component-model/deps@v0.19.0 # full URL on Gitea/Forgejo
         with:
           args: plan
           show-skipped: true
@@ -925,7 +925,7 @@ Exit codes:
 
 To see why a dependency is or isn't updated, use `args: explain '<name glob>'`.
 
-The GitHub mirror of this repository runs `deps plan` the same way (`.github/workflows/deps.yml`): it exercises the action, binary download and lookups on GitHub, and lists the updates in the job summary.
+This repository runs deps on itself the same way (`.github/workflows/deps.yml`): nightly and after every merge to `main`, with a dry run on each pull request that builds deps from the PR.
 
 ### Preview on pull requests
 
@@ -955,14 +955,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.ref }}
           path: base
-      - uses: jakobmoellerdev/deps@v0.19.0 # full URL on Gitea/Forgejo
+      - uses: open-component-model/deps@v0.19.0 # full URL on Gitea/Forgejo
         with:
           args: preview --dir pr --base-dir base
 ```
 
 On fork PRs `GITHUB_TOKEN` is read-only, so deps prints `note    no check run …` and only writes the job summary.
 
-deps itself previews code changes this way. The `dry-run` job in `.forgejo/workflows/deps.yml` builds deps from the PR, runs `plan` on the PR checkout, and runs `run --dry-run` on a checkout of the base branch. So the PR's code runs against the real repository and its open PRs, with the base branch's config. The job has its own concurrency group per PR, so it doesn't queue behind a running deps job:
+deps itself previews code changes this way. The `dry-run` job in `.github/workflows/deps.yml` builds deps from the PR, runs `plan` on the PR checkout, and runs `run --dry-run` on a checkout of the base branch. So the PR's code runs against the real repository and its open PRs, with the base branch's config. The job has its own concurrency group per PR, so it doesn't queue behind a running deps job:
 
 ```yaml
 on:
@@ -1014,7 +1014,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
         with:
           args: submit
 ```
@@ -1031,7 +1031,7 @@ The dependency graph must be enabled for the repository (*Settings → Code secu
         with:
           go-version-file: go.mod
           cache: true
-      - uses: jakobmoellerdev/deps@v0.19.0
+      - uses: open-component-model/deps@v0.19.0
 ```
 
 For several modules, or without setup-go, use `actions/cache`:
@@ -1146,7 +1146,7 @@ Run with `show-skipped: true` and `log-level: debug` to see every HTTP request, 
 
 - **Requirements:** network, a `gh` login for github.com with the `repo` and `workflow` scopes (or `GH_TOKEN` set to such a token), and `git`, `go` and `jq`. That is why it is not part of `task ci`.
 - **Duration:** about 3 minutes, mostly waiting for the `check` workflow.
-- **In CI.** `.github/workflows/e2e.yml` runs it on the GitHub mirror nightly, on `workflow_dispatch`, and when a push to `main` changes the bot, platform or git code or the test itself. It needs the repository secret `DEPS_E2E_TOKEN` (a PAT of the account owning `deps-e2e`, with the scopes above); without it the job only prints a notice. Runs share one concurrency group, because each resets the same test repository. On failure the debug logs of every `deps run` are uploaded as the artifact `e2e-logs`.
+- **In CI.** `.github/workflows/e2e.yml` runs it nightly, on `workflow_dispatch`, and when a push to `main` changes the bot, platform or git code or the test itself. It needs the repository secret `DEPS_E2E_TOKEN` (a PAT of the account owning `deps-e2e`, with the scopes above); without it the job only prints a notice. The scratch repository `jakobmoellerdev/deps-e2e` stays outside the organization, because every run force-resets its branches and tags. Runs share one concurrency group, because each resets the same test repository. On failure the debug logs of every `deps run` are uploaded as the artifact `e2e-logs`.
 
 **Setup (idempotent, every run).** The repository is created if missing, as public so branch protection works on the free plan. Settings:
 
@@ -1190,25 +1190,15 @@ The reset also cleans up:
 
 ## Releases (maintainers)
 
-Every release is published on both forges:
+**Cutting a release.** Nobody can push a tag: the organization's tag ruleset lets only the release App create one. Dispatch `.github/workflows/tag.yml` with `version: vX.Y.Z` on the commit to release. It mints an `ocm-bot-release` installation token (environment `release-automation`, `contents: write`), checks that the tag is free (Immutable Tags forbids moving one) and creates `refs/tags/vX.Y.Z` through the API. An App token's ref creation triggers workflows, so `.github/workflows/release.yml` starts by itself; `workflow_dispatch` with a `tag` input republishes an existing tag.
 
-- **Gitea:** the `release` job below.
-- **GitHub mirror:** `.github/workflows/release.yml`. It runs when the push mirror delivers the tag, or via `workflow_dispatch` with a `tag` input to republish an existing tag. It also attests every release file (see [Attestations](#attestations)).
-
-GitHub runners download from the mirror because the Gitea instance's edge blocks GitHub's datacenter IPs (HTTP 403). The Gitea push mirror needs a GitHub token with the `workflow` scope, otherwise GitHub rejects pushes that change `.github/workflows/*`.
-
-**The mirror's deps workflow.** `.github/workflows/deps.yml` on the mirror runs `deps plan` daily and on pushes to `main`. PRs are only made on Gitea, for two reasons:
-
-- pull requests and issues are disabled on the mirror;
-- the push mirror prunes foreign branches.
-
-Pushing a `v*` tag runs `.forgejo/workflows/ci.yml`. Its `check` job (`task check`) and `test` job (`task cover`) run in parallel, each with Go from `actions/setup-go@v7.0.0` (`go-version-file: go.mod`, i.e. `toolchain go1.27.3`, and `cache: true`); `check` also restores the pinned golangci-lint binary from `actions/cache`. Then the `release` job runs (`needs: [check, test]`, `contents: write`):
+`release.yml` calls `.github/workflows/ci.yml` first (`jobs.ci`), so the tagged commit's `check` (`task check`) and `test` (`task cover`) jobs must pass before anything is published. Then the `release` job runs (`contents: write`, `id-token: write`, `attestations: write`):
 
 1. `task release:build VERSION=<tag>` builds `dist/bin/deps_<os>_<arch>` for `linux`, `darwin` and `windows` (`.exe`) on `amd64` and `arm64` with `CGO_ENABLED=0`, `-trimpath` and `-ldflags "-s -w -buildid= -X main.version=<tag>"`. `task release:archives` (`packaging/archive.sh`, which runs `hack/archive`) packs each into the release archive, and `task release:checksums` writes `dist/checksums.txt` (`sha256sum`) over the files to upload; `dist/bin/` itself is not released:
    - `dist/deps_<linux|darwin>_<arch>.tar.xz`: `deps` (0755), `LICENSE` and `completions/deps.bash`, `completions/_deps` (zsh), `completions/deps.fish` (0644);
    - `dist/deps_windows_<arch>.zip`: `deps.exe`, `LICENSE` and `completions/deps.ps1` (PowerShell).
 
-   The completions come from `deps completion <shell>` of the build machine's Linux binary (`packaging/common.sh`). The archives are byte-reproducible on any host: entries sorted, modes fixed, owner `root` (uid and gid 0), every mtime `SOURCE_DATE_EPOCH` (the commit time of the tag), and Go compresses them ([ulikunitz/xz](https://github.com/ulikunitz/xz) and `compress/flate`, pinned by `go.mod`), not the host's `xz`, whose output differs between versions. That keeps the GitHub and Gitea builds identical, which the attestations rely on. Releases up to v0.6.0 have no archives; they ship the bare binaries `deps_<os>_<arch>`.
+   The completions come from `deps completion <shell>` of the build machine's Linux binary (`packaging/common.sh`). The archives are byte-reproducible on any host: entries sorted, modes fixed, owner `root` (uid and gid 0), every mtime `SOURCE_DATE_EPOCH` (the commit time of the tag), and Go compresses them ([ulikunitz/xz](https://github.com/ulikunitz/xz) and `compress/flate`, pinned by `go.mod`), not the host's `xz`, whose output differs between versions. Rebuilding a tag therefore gives the same bytes as the published release. Releases up to v0.6.0 have no archives; they ship the bare binaries `deps_<os>_<arch>`.
 2. Each Linux binary in `dist/bin/` is checked to be static: `readelf -l` must not show `Requesting program interpreter`, because the action runs it on arbitrary runner images.
 3. `task release:notes` runs [git-cliff](https://git-cliff.org) with `cliff.toml` and writes the notes of the tag, `git-cliff --latest --strip header`, to `dist/RELEASE_NOTES.md`.
    - git-cliff is pinned in `.env` (`GIT_CLIFF_VERSION` and a sha512 per architecture), installed and verified by `task changelog:install`.
@@ -1218,15 +1208,15 @@ Pushing a `v*` tag runs `.forgejo/workflows/ci.yml`. Its `check` job (`task chec
    - `dist/deps-<version>-1.x86_64.rpm` and `dist/deps-<version>-1.aarch64.rpm`, by `packaging/nfpm/build.sh rpm`;
    - `dist/deps-<pkgver>-1-x86_64.pkg.tar.zst` and `dist/deps-<pkgver>-1-aarch64.pkg.tar.zst`, by `packaging/nfpm/build.sh archlinux`;
    - `dist/deps-<pkgver>-r0-x86_64.apk` and `dist/deps-<pkgver>-r0-aarch64.apk`, by `packaging/nfpm/build.sh apk`.
-5. `packaging/publish.sh dist/*.deb dist/*.rpm dist/*.pkg.tar.zst dist/*.apk` uploads the packages to the owner's Debian, RPM, Arch Linux and Alpine package registries (see below).
-6. `packaging/forge-release.sh create <tag> dist/RELEASE_NOTES.md <files>` publishes the release with the notes, the archives, the packages, `deps.schema.json` and `checksums.txt`. It talks to the forge API directly (`POST /releases`, then one asset per file, replacing assets of the same name), authenticated with `FORGEJO_TOKEN`, the job token, so the runner image needs no forge CLI. The GitHub release gets the same assets.
-7. `task release:attest-from-github TAG=<tag> DIR=dist` waits for the GitHub release's attestations, verifies them against `dist/` and attaches them (see [Attestations](#attestations)). The release is already public at this point, so a failure here only leaves it without attestations until the backfill runs.
+5. `task release:sbom` and the three `actions/attest` steps sign everything (see [Attestations](#attestations)).
+6. `gh release create <tag> --verify-tag --title <tag> --notes-file dist/RELEASE_NOTES.md <files>` publishes the archives, the packages, `deps.schema.json`, `checksums.txt` and the Sigstore bundles with the job token. A republish of an existing release uploads with `--clobber` and resets the notes with `gh release edit`.
+7. `gh attestation verify dist/deps_linux_amd64.tar.xz -R open-component-model/deps` checks that the published provenance resolves against the repository before the job is green.
 
-**Homebrew and Nix.** The repository is its own Homebrew tap (`Formula/deps.rb`) and a flake (`flake.nix`), both installing the `deps_<darwin|linux>_<arch>.tar.xz` release archives per platform: the binary and the completions in the archive. The release job touches neither; deps' own run (`.forgejo/workflows/deps.yml`) finds the new release with its `homebrew` and `nix` managers and opens one PR per file that moves the four URLs, their hashes (downloaded and hashed) and the version together.
+**Homebrew and Nix.** The repository is its own Homebrew tap (`Formula/deps.rb`) and a flake (`flake.nix`), both installing the `deps_<darwin|linux>_<arch>.tar.xz` release archives per platform: the binary and the completions in the archive. The release job touches neither; deps' own run (`.github/workflows/deps.yml`) finds the new release with its `homebrew` and `nix` managers and opens one PR per file that moves the four URLs, their hashes (downloaded and hashed) and the version together.
 
-git-cliff is installed from its GitHub release instead of through `orhun/git-cliff-action`. That action always sends `github.token` to api.github.com to find the release, and on Forgejo that token is a Forgejo token, so the request fails with 401.
+git-cliff is installed from its GitHub release (pinned and checksum-verified in `.env`) instead of through `orhun/git-cliff-action`, so the release job depends on one less action.
 
-**Packages.** Each package holds `/usr/bin/deps` and the bash, zsh and fish completions, generated by `deps completion` from the binary of the build machine's architecture (`packaging/common.sh`). None depends on anything for the binary, which is static; `deps run` needs `git`.
+**Packages.** Each package holds `/usr/bin/deps` and the bash, zsh and fish completions, generated by `deps completion` from the binary of the build machine's architecture (`packaging/common.sh`). None depends on anything for the binary, which is static; `deps run` needs `git`. They are release assets only: there are no Debian, RPM, Arch Linux or Alpine repositories to subscribe to ([install guide](install.md#packages)).
 
 | | Debian | RPM | Arch Linux | Alpine |
 |---|---|---|---|---|
@@ -1236,7 +1226,6 @@ git-cliff is installed from its GitHub release instead of through `orhun/git-cli
 | Version of `v1.2.3-rc.1` | `1.2.3~rc.1` | `1.2.3~rc.1-1` | `1.2.3rc.1-1` | `1.2.3_rc1-r0` |
 | Completions | `/usr/share/bash-completion/completions/deps`, `/usr/share/zsh/vendor-completions/_deps`, `/usr/share/fish/vendor_completions.d/deps.fish` | as Arch Linux | bash and fish as Debian, `/usr/share/zsh/site-functions/_deps` | as Arch Linux |
 | git | `Recommends: git` | `Recommends: git` | optional dependency | `depend = git` |
-| Registry | distribution `stable`, component `main` | the owner's RPM repository (no group) | repository `jakobmoellerdev` | branch `stable`, repository `main` |
 
 - **Version.** The tag without the leading `v`, with the pre-release mapped so that every package manager sorts it before the release (checked with `vercmp`, `apk version -t` and `rpm.vercmp`):
   - Debian and RPM: the first `-` becomes `~`. RPM's release is always `1`.
@@ -1244,24 +1233,13 @@ git-cliff is installed from its GitHub release instead of through `orhun/git-cli
   - Alpine: only `alpha`, `beta`, `pre` and `rc`, optionally numbered, become the suffixes `_alpha`, `_beta`, `_pre` and `_rc`. Any other pre-release fails the build, since Alpine has no other suffixes that sort before the release.
 - **Reproducible.** Every mtime is `SOURCE_DATE_EPOCH`, by default the commit time of the tag (of `HEAD` if the tag does not exist). nfpm sets owners to root:root and modes are fixed, so rebuilding a tag gives byte-identical packages.
 - **nfpm** is pinned in `.env` (`NFPM_VERSION` and a sha256 per architecture), installed and verified by `task nfpm:install` (a matching `nfpm` on `PATH` is used as is).
-- **Signing.** The packages are unsigned. Gitea signs the Arch Linux packages and database on upload (with the owner's key from `/api/packages/<owner>/arch/repository.key`), the Alpine `APKINDEX.tar.gz` (key at `/api/packages/<owner>/alpine/key`) and the RPM `repomd.xml` (key at `/api/packages/<owner>/rpm/repository.key`), but not the RPMs themselves. apk trusts an unsigned package through its checksum in the signed index, and so does dnf with `gpgcheck=0` and `repo_gpgcheck=1`: the `.repo` file Gitea serves sets `gpgcheck=1`, which rejects the unsigned packages, so the [install guide](install.md#packages) writes its own. apk finds its key by its file name, `<owner>@<sha256 of the key>.rsa.pub`, so the install guide names it explicitly.
-- **Registries.** The Alpine branch is a name only: one `stable` branch serves every Alpine release, because the binary is static (installs verified on Alpine 3.22 with apk-tools 2 and 3.24 with apk-tools 3). The Arch repository is named after the owner, because its name is also the `pacman.conf` section, which must not clash with `core` or `extra`.
-- **Token.** The uploads are `PUT <server>/api/packages/<owner>/debian/pool/stable/main/upload`, `PUT …/rpm/upload`, `PUT …/arch/jakobmoellerdev` and `PUT …/alpine/stable/main`, with HTTP Basic auth. The job token cannot write packages: Gitea gives the Actions user read access to a user's registry only. The job therefore uses the repository secret `PACKAGES_TOKEN`, a token of `jakobmoellerdev` named `deps-release-packages` with only the `write:package` scope.
-- **Re-runs.** If the registry already has a file (HTTP 409), `publish.sh` downloads it. An identical file is skipped with a notice; a different one is deleted and uploaded again with a warning.
+- **Signing.** The packages themselves are unsigned; their provenance is the Sigstore attestation of each file, and `checksums.txt` covers them too. `apk add` therefore needs `--allow-untrusted`, and `dnf` installs the file directly instead of through a signed repository.
 - **Trying it without a release:**
 
   ```sh
   task release:build VERSION=v0.0.0-rc.1 && task release:packages VERSION=v0.0.0-rc.1
-  PACKAGES_URL=https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev PACKAGES_USER=jakobmoellerdev \
-    PACKAGES_TOKEN=$(gt auth token) packaging/publish.sh dist/*.deb dist/*.rpm dist/*.pkg.tar.zst dist/*.apk
-  # install it in containers with the snippets from docs/install.md, then delete the test versions:
-  p=https://git.jakob-moeller.cloud/api/packages/jakobmoellerdev
-  for arch in amd64 arm64; do gt api -X DELETE "$p/debian/pool/stable/main/deps/0.0.0~rc.1/$arch"; done
-  for arch in x86_64 aarch64; do
-    gt api -X DELETE "$p/rpm/package/deps/0.0.0~rc.1-1/$arch"
-    gt api -X DELETE "$p/arch/jakobmoellerdev/deps/0.0.0rc.1-1/$arch"
-    gt api -X DELETE "$p/alpine/stable/main/$arch/deps-0.0.0_rc1-r0.apk"
-  done
+  # install the files from dist/ in containers with the snippets from docs/install.md
+  rm -rf dist
   ```
 
 **Release notes and CHANGELOG.md.** `cliff.toml` groups conventional commits:
@@ -1276,7 +1254,7 @@ Other commit subjects are kept under "Changes", and merge commits are skipped. U
 ```sh
 task changelog -- --tag v0.2.0     # names the unreleased section v0.2.0
 git add CHANGELOG.md && git commit -m "docs: changelog for v0.2.0"
-git tag -a v0.2.0 -m "deps v0.2.0" && git push origin main v0.2.0
+# open a PR with that commit, merge it, then dispatch tag.yml with version=v0.2.0
 ```
 
 Workflows that use the action at `@main`, or without a release ref, pick up a new release automatically. Workflows pinned to `@vX.Y.Z` get it when deps (or Renovate) bumps their `uses:` ref.
@@ -1285,31 +1263,19 @@ Workflows that use the action at `@main`, or without a release ref, pick up a ne
 
 Users verify downloads with `gh attestation verify` or cosign ([Verify a download](install.md#verify-a-download)). The chain:
 
-1. **GitHub signs.** After `task release:packages`, `.github/workflows/release.yml` runs `task release:sbom`: [syft](https://github.com/anchore/syft) (pinned in `.env`, installed and sha256-verified by `task syft:install`) writes an SPDX 2.3 SBOM of each Linux binary in `dist/bin/` to `dist/attest/deps_linux_<arch>.tar.xz.spdx.json`, named after the archive that ships the binary. Then [`actions/attest`](https://github.com/actions/attest) v4.2.2 (pinned by commit) creates, keyless with the job's OIDC token, Fulcio and the public Rekor log:
+1. **The release job signs.** After `task release:packages`, `.github/workflows/release.yml` runs `task release:sbom`: [syft](https://github.com/anchore/syft) (pinned in `.env`, installed and sha256-verified by `task syft:install`) writes an SPDX 2.3 SBOM of each Linux binary in `dist/bin/` to `dist/attest/deps_linux_<arch>.tar.xz.spdx.json`, named after the archive that ships the binary. Then [`actions/attest`](https://github.com/actions/attest) v4.2.2 (pinned by commit) creates, keyless with the job's OIDC token, Fulcio and the public Rekor log:
    - one SLSA build provenance attestation (`https://slsa.dev/provenance/v1`) whose subjects are the six archives, all eight packages, `deps.schema.json` and `checksums.txt`;
    - one SBOM attestation (`https://spdx.dev/Document/v2.3`) per Linux binary, whose subject is its archive `deps_linux_<arch>.tar.xz`.
 
    A `workflow_dispatch` republish of a release up to v0.6.0 builds with that tag's Taskfile, which writes bare binaries and no archives; the workflow then attests those binaries as before (`release:sbom` and the SBOM steps pick whichever file exists).
 
    The job needs `id-token: write` and `attestations: write` besides `contents: write`; `artifact-metadata: write` is only needed for registry storage records, which deps does not create. The attestations land in the repository's attestations API, and the Sigstore bundles become release assets: `<file>.sigstore.json` for every file (copies of the one provenance bundle; a bundle with several subjects verifies each of them), `deps_linux_<arch>.tar.xz.sbom.sigstore.json` and `deps_linux_<arch>.tar.xz.spdx.json`. The packages are not SBOM-attested on their own: they contain the same binary, whose SBOM describes them.
-2. **Gitea reuses them.** Gitea can't sign itself:
-   - Forgejo Actions has no OIDC tokens (as Gitea 28, [go-gitea/gitea#39052](https://github.com/go-gitea/gitea/issues/39052));
-   - the public Fulcio trusts only known OIDC issuers, and no Forgejo instance is one of them;
-   - Forgejo has no attestations API, so `gh attestation verify` without `--bundle` works only against GitHub.
+2. **The job verifies its own release.** The last step runs `gh attestation verify` on the published `deps_linux_amd64.tar.xz` against the repository, so a release is only green when the attestations API serves a provenance that matches the published bytes.
 
-   Both forges build the same commit reproducibly, so the files are byte-identical and GitHub's attestations hold for the Forgejo files as well. `packaging/attest-from-github.sh <tag> [dir]` (via `task release:attest-from-github`, which installs cosign at the version and sha256 pinned in `.env`):
-   1. checks the Forgejo files (`dir`, or downloaded from the Forgejo release with `packaging/forge-release.sh download`) against their `checksums.txt`;
-   2. polls `https://github.com/jakobmoellerdev/deps/releases/download/<tag>/<asset>` anonymously every 30 s (`ATTEST_INTERVAL`) for up to 30 min (`ATTEST_TIMEOUT`) until every bundle and SBOM exists. The tag first has to reach GitHub through the push mirror, and the GitHub build takes a few minutes;
-   3. verifies every bundle against the Forgejo file with `cosign verify-blob-attestation` (`--type slsaprovenance1` for provenance, `--type https://spdx.dev/Document/v2.3` for SBOMs), checks that each SBOM asset equals the attested predicate, and fails before uploading anything if one doesn't match. A pass also proves that both builders produced the same bytes;
-   4. uploads the bundles and SBOMs to the Forgejo release with `packaging/forge-release.sh upload`, which replaces assets of the same name, so re-runs are idempotent.
+**Identity.** The certificates are issued by `https://token.actions.githubusercontent.com` to the workflow `https://github.com/open-component-model/deps/.github/workflows/release.yml@<ref>`, where `<ref>` is `refs/tags/<tag>` for a tag push. A `workflow_dispatch` republish signs as the ref it was dispatched on, normally `refs/heads/main`, even though it builds the tag; its provenance names `main` as the workflow ref. Dispatch with `--ref <tag>` to sign as the tag, but only tags whose `release.yml` already attests (after v0.4.0) have the attest steps.
 
-**Identity.** The certificates are issued by `https://token.actions.githubusercontent.com` to the workflow `https://github.com/jakobmoellerdev/deps/.github/workflows/release.yml@<ref>`, where `<ref>` is `refs/tags/<tag>` for a tag push. A `workflow_dispatch` republish signs as the ref it was dispatched on, normally `refs/heads/main`, even though it builds the tag; the script accepts exactly these two identities, and its provenance names `main` as the workflow ref. Dispatch with `--ref <tag>` to sign as the tag, but only tags whose `release.yml` already attests (after v0.4.0) have the attest steps.
-
-**Republishing old tags.** The build uses the tag's Taskfile, while `release:sbom` comes from the Taskfile of the workflow's own revision (a sparse checkout into `.release-tooling`), so tags older than the SBOM task can be republished and attested.
-
-**Backfill.** `.forgejo/workflows/attest.yml` (`workflow_dispatch`, input `tag`) runs the script against the files of an existing Forgejo release: for releases made before attestations existed, after a GitHub republish, or when the release job's attest step failed. To attest an older release, republish it on GitHub first, then backfill:
+**Republishing old tags.** The build uses the tag's Taskfile, while `release:sbom` comes from the Taskfile of the workflow's own revision (a sparse checkout into `.release-tooling`), so tags older than the SBOM task can be republished and attested:
 
 ```sh
-gh workflow run release.yml -R jakobmoellerdev/deps -f tag=v0.6.0   # wait for it: gh run watch -R jakobmoellerdev/deps
-gt workflow run attest.yml --ref main -f tag=v0.6.0 --follow
+gh workflow run release.yml -R open-component-model/deps -f tag=v0.6.0   # wait for it: gh run watch -R open-component-model/deps
 ```

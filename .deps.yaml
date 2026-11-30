@@ -1,28 +1,28 @@
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/deps.schema.json?ref=main
-# deps' own config. Everything else is the default; .gitea/workflows/deps.yml has issues: write for the dashboard.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/open-component-model/deps/main/deps.schema.json
+# deps' own config. Everything else is the default; .github/workflows/deps.yml has issues: write for the dashboard.
 version: 1
 dashboard:
   enabled: true
 # Actions are pinned to the commit SHA with the version in a comment, so a moved tag cannot
 # change what CI runs; deps refreshes both the digest and the comment.
 pin: digest
+# The branch namespace the org ruleset "deps Branches" allows the bot app to push to.
+branchPrefix: deps/
 # The deps release pinned in the examples of the README and the docs. They share the name of the
-# action pin in .gitea/workflows/deps.yml, Formula/deps.rb and flake.nix, so a deps release is
+# action pin in .github/workflows/deps.yml, Formula/deps.rb and flake.nix, so a deps release is
 # one PR across all of them.
 # Sentences about older releases ("up to v0.6.0", the backfill example) don't match.
 custom:
   # `uses: …/deps@vX.Y.Z`, `go install …/cmd/deps@vX.Y.Z` and the `@<sha> # vX.Y.Z` form.
   - files: [README.md, 'docs/*.md']
-    match: 'jakobmoellerdev/deps(?:/cmd/deps)?@(?P<version>v\d+\.\d+\.\d+)\b'
-    datasource: gitea-releases
-    registryUrl: https://git.jakob-moeller.cloud
-    name: jakobmoellerdev/deps
+    match: 'open-component-model/deps(?:/cmd/deps)?@(?P<version>v\d+\.\d+\.\d+)\b'
+    datasource: github-releases
+    name: open-component-model/deps
   # `DEPS_VERSION: vX.Y.Z` and the `version: vX.Y.Z` input next to a digest-pinned action.
   - files: [README.md, 'docs/*.md']
     match: '(?m)(?:DEPS_VERSION: |(?:^\s+|`)version: |@<sha> # )(?P<version>v\d+\.\d+\.\d+)\b'
-    datasource: gitea-releases
-    registryUrl: https://git.jakob-moeller.cloud
-    name: jakobmoellerdev/deps
+    datasource: github-releases
+    name: open-component-model/deps
   # Tool versions in .env (loaded by the Taskfile). Each checksum is its own entry over the shared
   # version line, so a release moves the version and every per-architecture checksum in one PR.
   - files: [.env]
@@ -65,15 +65,3 @@ custom:
     name: anchore/syft
     checksum:
       asset: 'syft_{{version}}_linux_arm64.tar.gz'
-  - files: [.env]
-    match: 'COSIGN_VERSION=(?P<version>\S+)\n(?:.*\n)*?COSIGN_SHA256_LINUX_AMD64=(?P<checksum>[0-9a-f]+)'
-    datasource: github-releases
-    name: sigstore/cosign
-    checksum:
-      asset: cosign-linux-amd64
-  - files: [.env]
-    match: 'COSIGN_VERSION=(?P<version>\S+)\n(?:.*\n)*?COSIGN_SHA256_LINUX_ARM64=(?P<checksum>[0-9a-f]+)'
-    datasource: github-releases
-    name: sigstore/cosign
-    checksum:
-      asset: cosign-linux-arm64

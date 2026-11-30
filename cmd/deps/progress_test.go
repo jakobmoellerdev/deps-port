@@ -10,9 +10,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/logx"
 )
 
 // testStatusLine returns a status line on buf without ticker, on a clock tests advance.

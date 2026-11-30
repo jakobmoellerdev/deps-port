@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/terraform"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/manager/terraform"
 )
 
 // credentials resolves registry tokens as the Terraform CLI does: TF_TOKEN_<host>, then the

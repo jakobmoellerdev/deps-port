@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	clojureds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/clojure"
-	mavends "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/maven"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	clojureds "github.com/open-component-model/deps/internal/datasource/clojure"
+	mavends "github.com/open-component-model/deps/internal/datasource/maven"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 // render lists deps one per line: line, dep type, datasource, name, version, and the fields

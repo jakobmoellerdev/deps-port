@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // BenchmarkRangeHooks checks and rewrites an interval range for 500 candidate releases, as

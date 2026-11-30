@@ -13,13 +13,13 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	condads "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/conda"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pyreq"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	condads "github.com/open-component-model/deps/internal/datasource/conda"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/pyreq"
+	"github.com/open-component-model/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // Name is the manager name (Dependabot's package ecosystem).

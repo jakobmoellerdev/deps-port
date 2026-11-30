@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/engine"
 )
 
 func benchWriteTreeGit(b *testing.B, dir string, args ...string) string {

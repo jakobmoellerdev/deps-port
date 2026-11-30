@@ -25,13 +25,13 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	forgeds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/forge"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/githubapi"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource"
+	forgeds "github.com/open-component-model/deps/internal/datasource/forge"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/githubapi"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Tag is a remote tag and the commit it points to (peeled for annotated tags). Branch listings

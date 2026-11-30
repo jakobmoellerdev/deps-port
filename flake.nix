@@ -11,19 +11,19 @@
       version = "0.19.0";
       downloads = {
         x86_64-linux = {
-          url = "https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/v0.19.0/deps_linux_amd64.tar.xz";
+          url = "https://github.com/open-component-model/deps/releases/download/v0.19.0/deps_linux_amd64.tar.xz";
           hash = "sha256-Xm+bGUz0UxQhThJR9J9cVRR8sjnjKorHAC3gD75H6No=";
         };
         aarch64-linux = {
-          url = "https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/v0.19.0/deps_linux_arm64.tar.xz";
+          url = "https://github.com/open-component-model/deps/releases/download/v0.19.0/deps_linux_arm64.tar.xz";
           hash = "sha256-STNU3wgXgK7wqgejZyu7LLaDfD/hnG2KZ8ypoGtEhkk=";
         };
         x86_64-darwin = {
-          url = "https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/v0.19.0/deps_darwin_amd64.tar.xz";
+          url = "https://github.com/open-component-model/deps/releases/download/v0.19.0/deps_darwin_amd64.tar.xz";
           hash = "sha256-sZGNvFCoyJUiIPx5d7EVgexYK6d1e4KSIB/SC9cESPs=";
         };
         aarch64-darwin = {
-          url = "https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/v0.19.0/deps_darwin_arm64.tar.xz";
+          url = "https://github.com/open-component-model/deps/releases/download/v0.19.0/deps_darwin_arm64.tar.xz";
           hash = "sha256-LBlml6BZiySRwDN/lvwx3JKWvhuyiKOWtqzIWNd2PWc=";
         };
       };
@@ -53,7 +53,7 @@
           '';
           meta = {
             description = "Renovate-style dependency update pull requests from one static binary";
-            homepage = "https://git.jakob-moeller.cloud/jakobmoellerdev/deps";
+            homepage = "https://github.com/open-component-model/deps";
             license = pkgs.lib.licenses.asl20;
             mainProgram = "deps";
             platforms = systems;

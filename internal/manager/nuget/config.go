@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // defaultFeed is nuget.org, the package source NuGet starts from (its user-wide default

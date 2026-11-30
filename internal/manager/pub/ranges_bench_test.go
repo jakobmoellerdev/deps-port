@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 func BenchmarkPubNewRange(b *testing.B) {

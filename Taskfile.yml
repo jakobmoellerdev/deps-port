@@ -43,15 +43,6 @@ vars:
       else
         echo "${TMPDIR:-/tmp}/deps-tools/syft-{{.SYFT_VERSION}}/syft"
       fi
-  # Pinned cosign (verifies the GitHub attestations before they are attached to the Gitea
-  # release), installed by cosign:install unless the same version is on PATH.
-  COSIGN:
-    sh: |
-      if command -v cosign >/dev/null && cosign version 2>/dev/null | grep -Eq '^GitVersion: +v{{.COSIGN_VERSION}}$'; then
-        command -v cosign
-      else
-        echo "${TMPDIR:-/tmp}/deps-tools/cosign-{{.COSIGN_VERSION}}/cosign"
-      fi
 
 tasks:
   default:
@@ -266,14 +257,6 @@ tasks:
           fi
           "{{.SYFT}}" scan -q "file:$bin" -o "spdx-json=dist/attest/$asset.spdx.json"
 
-  release:attest-from-github:
-    desc: "Verify the GitHub attestations of TAG against the Gitea release files (DIR, default: download them) and attach them to the Gitea release (TAG=vX.Y.Z [DIR=dist])"
-    deps: [cosign:install]
-    requires:
-      vars: [TAG]
-    cmds:
-      - COSIGN="{{.COSIGN}}" packaging/attest-from-github.sh "{{.TAG}}" {{if .DIR}}"{{.DIR}}"{{end}}
-
   nfpm:install:
     desc: Download and checksum-verify nfpm v{{.NFPM_VERSION}} unless present
     status:
@@ -317,27 +300,6 @@ tasks:
         mkdir -p "$dest"
         tar -xzf "$tmp/$name" -C "$dest" syft
         echo "installed $dest/syft"
-
-  cosign:install:
-    desc: Download and checksum-verify cosign v{{.COSIGN_VERSION}} unless present
-    status:
-      - test -x "{{.COSIGN}}"
-    cmds:
-      - |
-        set -eu
-        case "$(uname -m)" in
-          x86_64|amd64) arch=amd64; sum=$COSIGN_SHA256_LINUX_AMD64 ;;
-          aarch64|arm64) arch=arm64; sum=$COSIGN_SHA256_LINUX_ARM64 ;;
-          *) echo "cosign: unsupported architecture $(uname -m)" >&2; exit 1 ;;
-        esac
-        tmp=$(mktemp -d)
-        trap 'rm -rf "$tmp"' EXIT
-        curl -sSfL -o "$tmp/cosign" "https://github.com/sigstore/cosign/releases/download/v{{.COSIGN_VERSION}}/cosign-linux-$arch"
-        echo "$sum  $tmp/cosign" | sha256sum -c --quiet -
-        dest="${TMPDIR:-/tmp}/deps-tools/cosign-{{.COSIGN_VERSION}}"
-        mkdir -p "$dest"
-        install -m 0755 "$tmp/cosign" "$dest/cosign"
-        echo "installed $dest/cosign"
 
   test:
     desc: Run tests with the race detector

@@ -1,8 +1,8 @@
 package nix
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/download"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/manager/download"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // Doc is the reference documentation of the nix manager (docs/reference/managers.md).

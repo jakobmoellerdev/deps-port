@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	mavends "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/maven"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/datasource"
+	mavends "github.com/open-component-model/deps/internal/datasource/maven"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // Name is the datasource name (Renovate's).

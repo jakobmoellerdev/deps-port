@@ -1,7 +1,7 @@
 package sbt
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // libraryWhat describes the ModuleID forms of the library dep types.

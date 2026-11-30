@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonschema"
+	"github.com/open-component-model/deps/internal/jsonschema"
 )
 
 // MarkdownDescription is the schema keyword holding a key's full markdown description (its

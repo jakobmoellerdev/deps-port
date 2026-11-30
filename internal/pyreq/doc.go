@@ -3,7 +3,7 @@ package pyreq
 import (
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // SpecifierSkips documents the skip reasons of PEP 440 specifiers (SetVersion).

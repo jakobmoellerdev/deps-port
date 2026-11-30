@@ -1,8 +1,10 @@
-# Runs the GitHub end-to-end test (hack/e2e-github/e2e.sh, docs/ci.md "GitHub end-to-end test")
-# on the GitHub mirror: deps run against the real repository <token user>/deps-e2e, covering
-# PR creation, platform commits, GitHub auto-merge and the direct-merge fallback, the dashboard
-# and obsolete PRs. Nightly, on demand, and when the mirror receives changes to the code it
-# exercises.
+# Runs the GitHub end-to-end test (hack/e2e-github/e2e.sh, docs/ci.md "GitHub end-to-end test"):
+# deps run against the real repository jakobmoellerdev/deps-e2e, covering PR creation, platform
+# commits, GitHub auto-merge and the direct-merge fallback, the dashboard and obsolete PRs.
+# Nightly, on demand, and when main receives changes to the code it exercises.
+#
+# The scratch repository stays outside the organization on purpose: every run force-resets its
+# branches and tags, which the organization's branch and tag rulesets forbid.
 #
 # Needs the secret DEPS_E2E_TOKEN: a classic PAT with the repo and workflow scopes of the
 # account that owns deps-e2e (the script creates the repository on first use and also uses the
@@ -28,10 +30,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
     timeout-minutes: 20
     env:
       GH_TOKEN: ${{ secrets.DEPS_E2E_TOKEN }}
+      DEPS_E2E_REPO: jakobmoellerdev/deps-e2e
     steps:
       - name: Check the token
         id: token

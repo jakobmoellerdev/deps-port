@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/toolversions"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/tomlspan"
+	"github.com/open-component-model/deps/internal/manager/toolversions"
+	"github.com/open-component-model/deps/internal/tomlspan"
 )
 
 // scopeConfigs are the files of dir and its ancestors cargo update depends on: cargo's

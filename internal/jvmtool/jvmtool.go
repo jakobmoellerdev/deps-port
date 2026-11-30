@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // errNoJava is returned by checkJava when neither PATH nor JAVA_HOME has java.

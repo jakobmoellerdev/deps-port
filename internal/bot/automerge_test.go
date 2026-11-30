@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 const pushed = "2222222222222222222222222222222222222222" // fakeGit.Commit

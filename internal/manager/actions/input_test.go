@@ -3,8 +3,8 @@ package actions
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/patch"
 )
 
 func TestVersionInputBumpedAlong(t *testing.T) {
@@ -16,8 +16,8 @@ func TestVersionInputBumpedAlong(t *testing.T) {
 	}{
 		{
 			name: "pinned digest with comment",
-			src:  "steps:\n  - uses: jakobmoellerdev/deps@" + sha + " # v0.2.5\n    with:\n      version: v0.2.5\n",
-			want: "steps:\n  - uses: jakobmoellerdev/deps@" + sha2 + " # v0.3.0\n    with:\n      version: v0.3.0\n",
+			src:  "steps:\n  - uses: open-component-model/deps@" + sha + " # v0.2.5\n    with:\n      version: v0.2.5\n",
+			want: "steps:\n  - uses: open-component-model/deps@" + sha2 + " # v0.3.0\n    with:\n      version: v0.3.0\n",
 			u:    dep.Update{NewVersion: "v0.3.0", NewDigest: sha2},
 		},
 		{

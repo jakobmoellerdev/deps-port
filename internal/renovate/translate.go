@@ -15,9 +15,9 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pattern"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/pattern"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // Level is the severity of a Note.

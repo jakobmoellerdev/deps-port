@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // TestReadLocks reads the real lockfiles in testdata (see their first lines): a uv workspace

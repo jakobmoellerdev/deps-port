@@ -1,7 +1,7 @@
 package npm
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The helpers below give managers that embed npm package specs in their own files (pre-commit

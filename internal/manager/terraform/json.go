@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // labelCounts are the label counts of the top-level block types of the JSON syntax; other

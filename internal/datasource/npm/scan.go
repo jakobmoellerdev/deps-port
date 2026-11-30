@@ -8,8 +8,8 @@ import (
 	"io"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonscan"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/jsonscan"
 )
 
 // decodeMetadata streams an abbreviated metadata document and keeps the versions that are not

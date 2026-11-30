@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // BenchmarkNewRangeCandidates rewrites ranges for 300 candidate versions (inside and

@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // value is a string as written in a file: its decoded text, the byte span of exactly that

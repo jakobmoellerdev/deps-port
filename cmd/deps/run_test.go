@@ -18,8 +18,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // openPRNet serves pr as the only open PR and delegates everything else to next.

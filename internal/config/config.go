@@ -23,13 +23,13 @@ import (
 	"github.com/recolabs/gnata"
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/customds"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	vcpkgmgr "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/vcpkg"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pattern"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/prtemplate"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource/customds"
+	"github.com/open-component-model/deps/internal/dep"
+	vcpkgmgr "github.com/open-component-model/deps/internal/manager/vcpkg"
+	"github.com/open-component-model/deps/internal/pattern"
+	"github.com/open-component-model/deps/internal/prtemplate"
+	"github.com/open-component-model/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Pin modes.

@@ -1,8 +1,8 @@
 package osgi
 
 import (
-	mavends "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/maven"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	mavends "github.com/open-component-model/deps/internal/datasource/maven"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // idWhat describes the artifact identifier forms.

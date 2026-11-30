@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // BranchPrefixVars are the template variables of additionalBranchPrefix, Renovate's names:

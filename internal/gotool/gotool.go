@@ -23,9 +23,9 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/gomod"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager/gomod"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // DefaultProxy is the GOPROXY used when the go command is unavailable and GOPROXY is unset.

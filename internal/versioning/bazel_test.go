@@ -3,7 +3,7 @@ package versioning
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The expectations below follow Bazel's bzlmod Version.java (and Renovate's bazel-module

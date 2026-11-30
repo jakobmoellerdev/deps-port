@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // Header is the first line of every generated markdown file.

@@ -11,8 +11,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // usageError marks invalid flags or configuration (exit code 2).

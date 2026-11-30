@@ -12,8 +12,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/logx"
 )
 
 // helpFS holds the long help texts (markdown) of the commands and help topics, one file per

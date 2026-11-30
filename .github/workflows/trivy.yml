@@ -5,22 +5,20 @@ on:
   pull_request:
   schedule:
     - cron: "17 5 * * *" # new advisories show up without a code change
-# A newer push to the same PR or branch cancels the superseded run. Each tag is its own
-# group, so a release is never cancelled.
+# A newer push to the same PR or branch cancels the superseded run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   scan:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEFAULT_RUNNER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Scan the repository
-        # Uses the runner image's trivy: setup-trivy checks out github.com/aquasecurity/trivy with
-        # the job's Gitea token, which github.com rejects.
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          skip-setup-trivy: true
           scan-type: fs
           scan-ref: .
           # Test fixtures are copies of third-party lockfiles pinned at old versions; they are

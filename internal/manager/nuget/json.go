@@ -7,7 +7,7 @@ import (
 	"io"
 	"slices"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // dotnetSDK is the dep name of the .NET SDK (datasource dotnet-version).

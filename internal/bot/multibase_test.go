@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // baseGit is a fakeGit checked out at the tip of base.

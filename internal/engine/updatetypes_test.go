@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/actions"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/docker"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/gomod"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/actions"
+	"github.com/open-component-model/deps/internal/manager/docker"
+	"github.com/open-component-model/deps/internal/manager/gomod"
 )
 
 // fakeDocker lists tags per image name; digests come from Digest only.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
+	"github.com/open-component-model/deps/internal/config"
 )
 
 func TestInit(t *testing.T) {

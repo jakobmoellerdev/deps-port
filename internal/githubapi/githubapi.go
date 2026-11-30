@@ -25,7 +25,7 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // ErrNotFound is wrapped by errors for a repository (or release) that does not exist or is

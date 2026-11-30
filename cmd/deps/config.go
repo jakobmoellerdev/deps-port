@@ -13,10 +13,10 @@ import (
 	"github.com/urfave/cli/v3"
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonschema"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/jsonschema"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 func newConfig(o *rootOpts) *cli.Command {

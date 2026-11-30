@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // TestPubMatchRange checks constraints against the versions pub_semver 2.2.0 admits

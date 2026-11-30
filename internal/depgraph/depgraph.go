@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/imageref"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/imageref"
 )
 
 // Static are the managers whose manifests GitHub's dependency graph reads by itself (static

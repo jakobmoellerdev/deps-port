@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/imageref"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/imageref"
 )
 
 // TypeInstall is the dep type of the packages a Dockerfile `RUN` installs with a version

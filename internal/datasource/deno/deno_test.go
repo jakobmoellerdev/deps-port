@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // serve answers the CDN paths of oak and std with cdn.deno.land's responses in testdata

@@ -7,7 +7,7 @@ import (
 
 	msemver "github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // bazelVersion is a Bazel module version (Renovate's `bazel-module` versioning, Bazel's

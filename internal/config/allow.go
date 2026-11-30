@@ -7,7 +7,7 @@ import (
 
 	"github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pattern"
+	"github.com/open-component-model/deps/internal/pattern"
 )
 
 // Allowed is a parsed allow value: a Masterminds semver constraint, or Renovate's

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // readBazelrc returns the registries the `.bazelrc` of the workspace directory ws names, in

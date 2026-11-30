@@ -1,6 +1,6 @@
 package paket
 
-import "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+import "github.com/open-component-model/deps/internal/refdoc"
 
 // Doc is the reference documentation of the paket manager (docs/reference/managers.md).
 var Doc = refdoc.Manager{

@@ -34,12 +34,12 @@ import (
 	"sync"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonscan"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pyreq"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/jsonscan"
+	"github.com/open-component-model/deps/internal/pyreq"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Name is the datasource name.

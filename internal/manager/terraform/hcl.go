@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // body is the structure of an HCL body as far as deps reads it: attributes with their value

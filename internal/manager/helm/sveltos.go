@@ -5,7 +5,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // sveltosCharts extracts the helmCharts[] of a Sveltos ClusterProfile, Profile or

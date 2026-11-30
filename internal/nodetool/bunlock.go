@@ -9,7 +9,7 @@ import (
 	"io"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonc"
+	"github.com/open-component-model/deps/internal/jsonc"
 )
 
 // bunVersions reads the locked versions of ws from a bun.lock (bun's text lockfile, JSON with

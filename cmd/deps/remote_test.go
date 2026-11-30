@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 func TestParseRepoSpec(t *testing.T) {

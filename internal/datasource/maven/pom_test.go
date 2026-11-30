@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The POM fixtures are real (fetched 2026-11-04):

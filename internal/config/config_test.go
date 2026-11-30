@@ -14,8 +14,8 @@ import (
 	"github.com/Masterminds/semver/v3"
 	"github.com/bmatcuk/doublestar/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // sv converts like a scheme's Semver: nil when v is not a version.

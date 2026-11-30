@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // testdata/requirements is stable/prometheus-operator of github.com/helm/charts, locked by

@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // index locates the files of a run by directory and build.

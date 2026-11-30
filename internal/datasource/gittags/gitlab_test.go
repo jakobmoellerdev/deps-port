@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	forgeds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/forge"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/githubapi"
+	"github.com/open-component-model/deps/internal/datasource"
+	forgeds "github.com/open-component-model/deps/internal/datasource/forge"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/githubapi"
 )
 
 // Tags of repositories on a GitLab instance (here self-managed under /gitlab) are dated by the

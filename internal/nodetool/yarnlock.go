@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // yarnVersions reads the locked versions of ws from a yarn.lock, classic or berry, streamed

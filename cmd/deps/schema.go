@@ -12,11 +12,11 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/customds"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonschema"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/datasource/customds"
+	"github.com/open-component-model/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/jsonschema"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 func newSchema() *cli.Command {
@@ -88,8 +88,8 @@ func reflectConfig() (*jsonschema.Schema, error) {
 	return s, nil
 }
 
-// releaseURL is the download URL prefix of the Gitea release assets (append /<tag>/<asset>).
-const releaseURL = "https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download"
+// releaseURL is the download URL prefix of the GitHub release assets (append /<tag>/<asset>).
+const releaseURL = "https://github.com/open-component-model/deps/releases/download"
 
 // releaseTagRe matches the versions of release builds: their tags, v<major>.<minor>.<patch>.
 var releaseTagRe = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
@@ -100,7 +100,7 @@ func schemaURL(version string) string {
 	if releaseTagRe.MatchString(version) {
 		return releaseURL + "/" + version + "/deps.schema.json"
 	}
-	return "https://git.jakob-moeller.cloud/api/v1/repos/jakobmoellerdev/deps/raw/deps.schema.json?ref=main"
+	return "https://raw.githubusercontent.com/open-component-model/deps/main/deps.schema.json"
 }
 
 // addKeyDocs sets markdownDescription (the keyword editors such as VS Code and

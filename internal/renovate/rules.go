@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/pattern"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/pattern"
 )
 
 // updateTypeBlocks are the top-level update-type objects that become rules, with their deps

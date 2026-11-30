@@ -1,7 +1,7 @@
 package fvm
 
 import (
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // Doc is the reference documentation of the fvm manager (docs/reference/managers.md).

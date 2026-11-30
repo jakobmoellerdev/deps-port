@@ -5,7 +5,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // k0sChart extracts a k0s Chart resource (helm.k0sproject.io): spec.chartName and spec.version,

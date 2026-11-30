@@ -13,11 +13,11 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/bot"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/bot"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/gitx"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // runBase is a base branch of run and the checkout of its tip.

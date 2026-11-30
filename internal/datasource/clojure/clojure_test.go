@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	mavends "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/maven"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/datasource"
+	mavends "github.com/open-component-model/deps/internal/datasource/maven"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // server serves Clojars below /clojars/ and Maven Central below /central/ from testdata

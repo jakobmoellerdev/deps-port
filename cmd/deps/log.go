@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"time"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/logx"
+	"github.com/open-component-model/deps/internal/logx"
 )
 
 // logOpts select the diagnostics logger and the colors of stderr. Results (update/skip/pr

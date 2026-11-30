@@ -19,8 +19,8 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/yamlspan"
+	"github.com/open-component-model/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/yamlspan"
 )
 
 // UpdateArgs are the arguments of `copier update` before `--answers-file` and `--vcs-ref`, as

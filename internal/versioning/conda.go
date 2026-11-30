@@ -8,7 +8,7 @@ import (
 
 	msemver "github.com/Masterminds/semver/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // condaVersion is a conda package version as conda's VersionOrder reads it:

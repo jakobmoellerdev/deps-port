@@ -14,14 +14,14 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/docgen"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/githubapi"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/renovate"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/githubapi"
+	"github.com/open-component-model/deps/internal/gitx"
+	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/renovate"
 )
 
 // renovateMode reports whether the config comes from the Renovate config: --renovate, or

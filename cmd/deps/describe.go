@@ -9,8 +9,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/config"
+	"github.com/open-component-model/deps/internal/docgen"
 )
 
 // describeWidth is the column describe wraps its text at.

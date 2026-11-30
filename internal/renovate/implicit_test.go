@@ -3,7 +3,7 @@ package renovate
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
+	"github.com/open-component-model/deps/internal/config"
 )
 
 // Implicit tells the rules written in the Renovate file from those of presets and those deps

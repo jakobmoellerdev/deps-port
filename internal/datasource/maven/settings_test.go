@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // The settings fixtures are real-world files (fetched 2026-11-04):

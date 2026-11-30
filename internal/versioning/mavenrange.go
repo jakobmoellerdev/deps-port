@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // MavenInterval is one restriction of a Maven version range: `[1.0,2.0)`, `(,1.0]`,

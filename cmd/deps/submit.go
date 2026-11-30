@@ -13,11 +13,11 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/depgraph"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/docgen"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/gitx"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/depgraph"
+	"github.com/open-component-model/deps/internal/docgen"
+	"github.com/open-component-model/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/gitx"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 func newSubmit(o *rootOpts) *cli.Command {
@@ -71,7 +71,7 @@ func submit(ctx context.Context, cmd *cli.Command, o *rootOpts, dryRun, all bool
 			Correlator: strings.Join(slices.DeleteFunc(correlator, func(s string) bool { return s == "" }), " "),
 		},
 		SHA: os.Getenv("GITHUB_SHA"), Ref: os.Getenv("GITHUB_REF"),
-		Detector:    depgraph.Detector{Name: "deps", Version: version, URL: "https://github.com/jakobmoellerdev/deps"},
+		Detector:    depgraph.Detector{Name: "deps", Version: version, URL: "https://github.com/open-component-model/deps"},
 		Scanned:     time.Now(),
 		Prefix:      prefix,
 		AllManagers: all,

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager"
 )
 
 // extractFS extracts and links every file of fsys the manager matches, in path order, and

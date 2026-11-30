@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://git.jakob-moeller.cloud/jakobmoellerdev/deps/releases/download/vX.Y.Z/deps.schema.json
+# yaml-language-server: $schema=https://github.com/open-component-model/deps/releases/download/vX.Y.Z/deps.schema.json
 #
 # open-component-model's .github/renovate.json5, translated in full. Every block names the Renovate
 # setting it replaces; packageRules are kept in Renovate's order (rules[] are evaluated top to

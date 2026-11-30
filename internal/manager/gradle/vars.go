@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // maxDepth bounds the nesting of map literals and catalog alias tables.

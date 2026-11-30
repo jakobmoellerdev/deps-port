@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // statScopePost scopes a manifest to the nearest ancestor directory holding a lockfile, as

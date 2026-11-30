@@ -1,6 +1,6 @@
 package engine
 
-import "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+import "github.com/open-component-model/deps/internal/dep"
 
 // SkipDep records d as skipped with reason, as Resolve records the deps it skips: the
 // matching entry of r.Deps gets reason, and d is added to r.Skipped unless a dep with the

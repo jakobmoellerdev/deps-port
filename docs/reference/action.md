@@ -28,7 +28,7 @@ Runs as `composite` with the steps "Resolve deps version", "Check for a preinsta
 | `max-new-prs` | no | none | Maximum number of pull requests `deps run` creates per run (0 = unlimited), exported as DEPS_MAX_NEW_PRS. Default: the job env's DEPS_MAX_NEW_PRS, else 10. |
 | `args` | no | `run` | Command and further flags for deps, e.g. `plan` or `run --base main`. Every flag can also be set as `DEPS_<FLAG>` in the job env; flags given here win over the inputs above. |
 | `version` | no | none | Release tag to download, e.g. v0.1.0. Default: the action's ref when it is a release tag (`@v0.1.0`), else the latest release. When it equals the ref's version (`@<sha> # v0.1.0` with `version: v0.1.0`), deps updates it together with the ref. |
-| `repository` | no | none | Repository URL the release is downloaded from. A Gitea/Forgejo URL finds the latest release via `<host>/api/v1/repos/<repo>/releases/latest`; a GitHub URL via api.github.com, and on github.com runners the assets are fetched with `gh release download` and the job token, so private repositories work. Default: https://github.com/jakobmoellerdev/deps on github.com runners, https://git.jakob-moeller.cloud/jakobmoellerdev/deps elsewhere. |
+| `repository` | no | none | Repository URL the release is downloaded from. A Gitea/Forgejo URL finds the latest release via `<host>/api/v1/repos/<repo>/releases/latest`; a GitHub URL via api.github.com, and on github.com runners the assets are fetched with `gh release download` and the job token, so private repositories work. Default: https://github.com/open-component-model/deps. |
 | `use-preinstalled` | no | `true` | Use a `deps` already on PATH (e.g. baked into the runner image) when `deps version` prints the resolved version; the cache and download steps are skipped then. The binary is trusted as is: it is not checked against the release's checksums.txt. `false` always uses the cache/download path. |
 | `cache` | no | `true` | Reuse a verified binary of the same version instead of downloading it. The runner's tool cache (`$RUNNER_TOOL_CACHE/deps/<version>/<arch>`, kept between jobs on self-hosted runners) is checked first, then the forge's Actions cache (key `deps-<version>-<os>-<arch>`), which is filled after a download. A cached binary is used only if its sha256 matches the one recorded when it was installed from the release archive verified against the release's checksums.txt. `false` downloads every run. |
 
@@ -49,12 +49,10 @@ Runs as `composite` with the steps "Resolve deps version", "Check for a preinsta
 
 ## Usage
 
-### Gitea and Forgejo
-
-Use the full URL: a short `jakobmoellerdev/deps@…` is resolved against the instance's `DEFAULT_ACTIONS_URL`, which is github.com by default.
+### GitHub
 
 ```yaml
-- uses: https://git.jakob-moeller.cloud/jakobmoellerdev/deps@vX.Y.Z
+- uses: open-component-model/deps@vX.Y.Z
   with:
     # Platform token, exported to deps as DEPS_TOKEN.
     token: "${{ github.token }}"
@@ -84,12 +82,12 @@ Use the full URL: a short `jakobmoellerdev/deps@…` is resolved against the ins
     cache: "true"
 ```
 
-### GitHub
+### Gitea and Forgejo
 
-From the GitHub mirror; on github.com runners the binary is downloaded from the mirror's releases.
+Use the full URL: a short `open-component-model/deps@…` is resolved against the instance's `DEFAULT_ACTIONS_URL`, which is github.com by default.
 
 ```yaml
-- uses: jakobmoellerdev/deps@vX.Y.Z
+- uses: https://github.com/open-component-model/deps@vX.Y.Z
   with:
     # Platform token, exported to deps as DEPS_TOKEN.
     token: "${{ github.token }}"

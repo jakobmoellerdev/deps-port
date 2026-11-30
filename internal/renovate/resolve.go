@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config"
+	"github.com/open-component-model/deps/internal/config"
 )
 
 // originKey is the hidden key holding the provenance of a packageRules or customManagers

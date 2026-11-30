@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/engine"
+	"github.com/open-component-model/deps/internal/engine"
 )
 
 func need(t *testing.T, tools ...string) {

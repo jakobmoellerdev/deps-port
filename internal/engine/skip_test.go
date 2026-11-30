@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 func TestResultSkipDep(t *testing.T) {

@@ -6,10 +6,10 @@ import (
 	"net/url"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource"
-	forgeds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/forge"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/platform"
+	"github.com/open-component-model/deps/internal/datasource"
+	forgeds "github.com/open-component-model/deps/internal/datasource/forge"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/platform"
 )
 
 // Datasource names (see dep.Dep.Datasource).

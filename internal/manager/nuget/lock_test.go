@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // stubDotnet installs a fake dotnet on PATH (only it: it uses shell builtins) that logs its

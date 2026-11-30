@@ -20,8 +20,8 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/config/extendref"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/config/extendref"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // Fetcher reads the files extends entries name.

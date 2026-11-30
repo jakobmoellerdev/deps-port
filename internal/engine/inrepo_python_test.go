@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/pypi"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/pep621"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/poetry"
+	"github.com/open-component-model/deps/internal/datasource/pypi"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/pep621"
+	"github.com/open-component-model/deps/internal/manager/poetry"
 )
 
 // A Python dep the index does not have (HTTP 404) is skipped when a scanned pyproject.toml

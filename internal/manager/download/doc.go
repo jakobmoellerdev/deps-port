@@ -1,6 +1,6 @@
 package download
 
-import "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/forge"
+import "github.com/open-component-model/deps/internal/datasource/forge"
 
 // DocURLs documents the URL forms Locate recognizes, with the dep name of each, for the
 // reference documentation of the managers using it.

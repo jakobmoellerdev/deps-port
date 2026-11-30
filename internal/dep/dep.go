@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/prtemplate"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/schedule"
+	"github.com/open-component-model/deps/internal/prtemplate"
+	"github.com/open-component-model/deps/internal/schedule"
 )
 
 // UpdateType classifies an update.

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // solution writes a repository of projects projects with sources, two of which keep a

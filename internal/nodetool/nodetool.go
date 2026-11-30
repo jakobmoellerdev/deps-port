@@ -22,8 +22,8 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // Lockfiles Locker regenerates. npm 12 no longer reads or writes npm-shrinkwrap.json: it is

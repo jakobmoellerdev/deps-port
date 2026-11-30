@@ -15,14 +15,14 @@ import (
 	"regexp"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/deno"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/jsr"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/jsonc"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/npm"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/patch"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/versioning"
+	"github.com/open-component-model/deps/internal/datasource/deno"
+	"github.com/open-component-model/deps/internal/datasource/jsr"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/jsonc"
+	"github.com/open-component-model/deps/internal/manager"
+	"github.com/open-component-model/deps/internal/manager/npm"
+	"github.com/open-component-model/deps/internal/patch"
+	"github.com/open-component-model/deps/internal/versioning"
 )
 
 // Name is the manager name (Renovate's).

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/refdoc"
+	"github.com/open-component-model/deps/internal/refdoc"
 )
 
 // toolDatasources are the datasources of the tool table plus extra (the mise backends'), sorted.

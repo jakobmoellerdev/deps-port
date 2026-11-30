@@ -3,8 +3,8 @@ package npmds
 import (
 	"testing"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/npm"
+	"github.com/open-component-model/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/manager/npm"
 )
 
 // yarn 2 and later is published as @yarnpkg/cli-dist; the yarn package stops at 1.x.

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/httpx"
 )
 
 // repoSettingsFiles are the in-repository settings looked for in each directory, in order.

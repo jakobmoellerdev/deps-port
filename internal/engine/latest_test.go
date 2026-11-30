@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	npmds "git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/datasource/npm"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	npmds "github.com/open-component-model/deps/internal/datasource/npm"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // npmPkg is a package of npmRegistry: its versions with their release times, `dist-tags.latest`

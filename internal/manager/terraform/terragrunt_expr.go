@@ -4,7 +4,7 @@ import (
 	"path"
 	"strings"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/dep"
+	"github.com/open-component-model/deps/internal/dep"
 )
 
 // text is a string evaluated from an HCL value, with the runs of it that the extracted file

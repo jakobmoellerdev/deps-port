@@ -5,9 +5,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/rusttoolchain"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/manager/toolversions"
-	"git.jakob-moeller.cloud/jakobmoellerdev/deps/internal/toolrun"
+	"github.com/open-component-model/deps/internal/manager/rusttoolchain"
+	"github.com/open-component-model/deps/internal/manager/toolversions"
+	"github.com/open-component-model/deps/internal/toolrun"
 )
 
 // toolchainFiles are the toolchain files rustup reads in a directory, in its order.

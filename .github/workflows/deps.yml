@@ -96,6 +96,12 @@ jobs:
     runs-on: ${{ vars.DEFAULT_RUNNER || 'ubuntu-24.04' }}
     permissions:
       contents: read
+      # deps preview reports the comparison as the check run "deps preview" on the PR head.
+      # A pull request from a fork gets a read-only token; deps then only writes the job summary.
+      checks: write
+    env:
+      # Authenticates the lookups and the check run; without it GitHub answers 401.
+      DEPS_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,4 +120,3 @@ jobs:
       - run: '"$RUNNER_TEMP/deps" run --dry-run --show-skipped --log-level info --dir base --base "$BASE"'
         env:
           BASE: ${{ github.event.pull_request.base.ref }}
-          DEPS_TOKEN: ${{ github.token }}

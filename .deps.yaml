@@ -65,3 +65,11 @@ custom:
     name: anchore/syft
     checksum:
       asset: 'syft_{{version}}_linux_arm64.tar.gz'
+  # Renovate itself: the release internal/config/renovate-replacements.json is vendored from.
+  # Its PR is the signal to re-read Renovate's changes (new replacement presets, option and
+  # preset changes the compatibility mode translates); `task replacements:update` refreshes the
+  # data, and CI's `task replacements:check` fails until it is committed.
+  - files: [.env]
+    match: 'RENOVATE_VERSION=(?P<version>\S+)'
+    datasource: github-releases
+    name: renovatebot/renovate

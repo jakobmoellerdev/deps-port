@@ -8,6 +8,8 @@ dashboard:
 pin: digest
 # The branch namespace the org ruleset "deps Branches" allows the bot app to push to.
 branchPrefix: deps/
+# The OpenSSF Scorecard badge of each dependency's source repository in the PR body table.
+prScorecard: true
 # The deps release pinned in the examples of the README and the docs. They share the name of the
 # action pin in .github/workflows/deps.yml, Formula/deps.rb and flake.nix, so a deps release is
 # one PR across all of them.

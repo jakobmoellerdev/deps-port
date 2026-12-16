@@ -10,9 +10,12 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
+	"runtime/debug"
 	"strings"
 
 	"github.com/urfave/cli/v3"
+	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 
 	"github.com/open-component-model/deps/internal/docgen"
@@ -77,18 +80,81 @@ func renovateReader(info platform.Info, client *http.Client, auth *httpx.Auth, g
 
 // renovatePresets returns the source of Renovate's built-in presets, which deps reads at run
 // time instead of compiling them in (they are AGPL-3.0-only, see third_party/renovate):
-// $DEPS_RENOVATE_PRESETS (a file or URL), else renovate.PresetsFile in deps' repository at this
-// binary's release tag, or at main for a build without one.
+// $DEPS_RENOVATE_PRESETS (a file or URL, used as is), else the renovate/presets.json the
+// release archives and packages ship next to the binary, else renovate.PresetsFile downloaded
+// from deps' repository at the binary's release tag or commit. The shipped and downloaded files
+// must have renovate.PresetsSHA256, the digest of the file the binary was built with.
 func renovatePresets(client *http.Client) *renovate.Presets {
-	src := os.Getenv(renovate.PresetsEnv)
-	if src == "" {
-		ref := "main"
-		if semver.IsValid(version) {
-			ref = version
-		}
-		src = renovate.PresetsURL(ref)
+	exe, err := os.Executable()
+	if err == nil {
+		exe, err = filepath.EvalSymlinks(exe) // Homebrew links bin/deps into its Cellar
 	}
-	return &renovate.Presets{Source: src, Client: client}
+	if err != nil {
+		exe = ""
+	}
+	return presetsFor(os.Getenv, exe, client)
+}
+
+// presetsFor is renovatePresets for the binary at exe ("" = unknown).
+func presetsFor(getenv func(string) string, exe string, client *http.Client) *renovate.Presets {
+	if src := getenv(renovate.PresetsEnv); src != "" {
+		return &renovate.Presets{Source: src, Client: client}
+	}
+	p := &renovate.Presets{Source: renovate.PresetsURL(buildRef()), Client: client, SHA256: renovate.PresetsSHA256}
+	if exe == "" {
+		return p
+	}
+	// renovate/ beside the binary in the release archives; <prefix>/share/deps/renovate/ for
+	// <prefix>/bin/deps in the deb, rpm, Arch and Alpine packages, Homebrew and Nix.
+	dir := filepath.Dir(exe)
+	for _, f := range []string{
+		filepath.Join(dir, "renovate", "presets.json"),
+		filepath.Join(dir, "..", "share", "deps", "renovate", "presets.json"),
+	} {
+		if _, err := os.Stat(f); err == nil {
+			p.Source = f
+			break
+		}
+	}
+	return p
+}
+
+// describeSuffix matches what `git describe` appends to a tag for other commits or a dirty tree.
+var describeSuffix = regexp.MustCompile(`-\d+-g[0-9a-f]+(-dirty)?$|-dirty$`)
+
+// releaseTag reports whether v is exactly a release tag (v1.2.3, v1.2.3-rc.1): no git describe
+// suffix, no Go pseudo-version.
+func releaseTag(v string) bool {
+	return semver.IsValid(v) && !describeSuffix.MatchString(v) && !module.IsPseudoVersion(v)
+}
+
+// buildRef is the ref of deps' repository this binary was built from: the release tag set with
+// -ldflags, else the module version of `go install …@<tag>`, else the VCS commit of a clean
+// build, else main.
+func buildRef() string {
+	if releaseTag(version) {
+		return version
+	}
+	bi, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "main"
+	}
+	if releaseTag(bi.Main.Version) {
+		return bi.Main.Version
+	}
+	var rev, modified string
+	for _, s := range bi.Settings {
+		switch s.Key {
+		case "vcs.revision":
+			rev = s.Value
+		case "vcs.modified":
+			modified = s.Value
+		}
+	}
+	if rev != "" && modified != "true" {
+		return rev
+	}
+	return "main"
 }
 
 // renovateFetcher fetches remote presets; the forge of local> presets is info, else

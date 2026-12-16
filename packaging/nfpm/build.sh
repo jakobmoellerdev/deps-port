@@ -20,6 +20,9 @@ export BIN=${BIN:-$DIST/bin}
 nfpm=${NFPM:-nfpm}
 here=$(cd "$(dirname "$0")" && pwd)
 export LICENSE_FILE=${LICENSE_FILE:-$(cd "$here/../.." && pwd)/LICENSE}
+# Renovate's built-in presets (AGPL-3.0-only), shipped in /usr/share/deps/renovate/.
+export RENOVATE_DIR=${RENOVATE_DIR:-$(cd "$here/../.." && pwd)/third_party/renovate}
+export RENOVATE_LICENSE_FILE=${RENOVATE_LICENSE_FILE:-$(cd "$here/../.." && pwd)/LICENSES/AGPL-3.0-only.txt}
 # shellcheck source=packaging/common.sh
 source "$here/../common.sh"
 

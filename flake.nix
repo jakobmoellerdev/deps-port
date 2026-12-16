@@ -45,6 +45,11 @@
               --bash completions/deps.bash \
               --zsh completions/_deps \
               --fish completions/deps.fish
+            # Renovate's built-in presets (AGPL-3.0-only), read by deps at run time; releases up
+            # to v0.20.0 have no renovate/, and deps then downloads the file it needs.
+            if [ -d renovate ]; then
+              install -Dm644 -t "$out/share/deps/renovate" renovate/*
+            fi
             runHook postInstall
           '';
           doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
@@ -54,7 +59,10 @@
           meta = {
             description = "Renovate-style dependency update pull requests from one static binary";
             homepage = "https://github.com/open-component-model/deps";
-            license = pkgs.lib.licenses.asl20;
+            license = with pkgs.lib.licenses; [
+              asl20
+              agpl3Only
+            ];
             mainProgram = "deps";
             platforms = systems;
             sourceProvenance = [ pkgs.lib.sourceTypes.binaryNativeCode ];

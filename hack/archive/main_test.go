@@ -50,6 +50,19 @@ func fixture(t *testing.T, binaries ...string) (bin, completions, license string
 	return bin, completions, license
 }
 
+// renovateFixture writes presets.json, README.md and the AGPL license into a temp dir and returns
+// the directory and the license path.
+func renovateFixture(t *testing.T) (dir, license string) {
+	t.Helper()
+	dir = t.TempDir()
+	for name, data := range map[string]string{"presets.json": "{}", "README.md": "readme", "AGPL": "agpl"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir, filepath.Join(dir, "AGPL")
+}
+
 func readTarXz(t *testing.T, path string) []member {
 	t.Helper()
 	f, err := os.Open(path)
@@ -123,9 +136,10 @@ func equal(t *testing.T, name string, got, want []member) {
 func TestRun(t *testing.T) {
 	t.Setenv("SOURCE_DATE_EPOCH", "1767225600")
 	bin, completions, license := fixture(t, "deps_linux_amd64", "deps_darwin_arm64", "deps_windows_amd64.exe", "README")
+	renovate, agpl := renovateFixture(t)
 	outs := [2]string{t.TempDir(), t.TempDir()}
 	for _, out := range outs {
-		if err := run(bin, completions, license, out); err != nil {
+		if err := run(bin, completions, license, renovate, agpl, out); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -156,12 +170,20 @@ func TestRun(t *testing.T) {
 		{"completions/deps.bash", 0o644, "bash script"},
 		{"completions/deps.fish", 0o644, "fish script"},
 		{"deps", 0o755, "binary deps_linux_amd64"},
+		{"renovate/", fs.ModeDir | 0o755, ""},
+		{"renovate/LICENSE", 0o644, "agpl"},
+		{"renovate/README.md", 0o644, "readme"},
+		{"renovate/presets.json", 0o644, "{}"},
 	})
 	equal(t, "windows", readZip(t, filepath.Join(outs[0], "deps_windows_amd64.zip")), []member{
 		{"LICENSE", 0o644, "license"},
 		{"completions/", fs.ModeDir | 0o755, ""},
 		{"completions/deps.ps1", 0o644, "powershell script"},
 		{"deps.exe", 0o755, "binary deps_windows_amd64.exe"},
+		{"renovate/", fs.ModeDir | 0o755, ""},
+		{"renovate/LICENSE", 0o644, "agpl"},
+		{"renovate/README.md", 0o644, "readme"},
+		{"renovate/presets.json", 0o644, "{}"},
 	})
 }
 
@@ -182,7 +204,8 @@ func TestRunErrors(t *testing.T) {
 			if tt.completions == "-" {
 				completions = ""
 			}
-			err := run(bin, completions, license, t.TempDir())
+			renovate, agpl := renovateFixture(t)
+			err := run(bin, completions, license, renovate, agpl, t.TempDir())
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("got %v, want %q", err, tt.want)
 			}

@@ -272,9 +272,11 @@ func (r *resolver) preset(e string, i int) (map[string]any, error) {
 			return nil, nil
 		case name == "helpers:pinGitHubActionDigests":
 		case ref.repo == "replacements":
-			// deps has no list of moved packages to map Renovate's replacements presets to.
+			// deps has no list of moved packages to map Renovate's replacements presets to. A
+			// warning, not info: config:recommended pulls in replacements:all, and its users lose
+			// moves Renovate proposed (k8s.gcr.io images to registry.k8s.io and the like).
 			if ref.name == "all" {
-				r.notes.info(e, "deps ships no built-in replacements list; add rules with replacementName for the moves you need")
+				r.notes.warn(e, "deps ships no built-in replacements list, so Renovate's package moves (k8s.gcr.io to registry.k8s.io and the like) are not proposed; add rules with replacementName for the moves you need")
 			} else {
 				r.notes.warn(e, "deps ships no built-in replacements list; add a rule with replacementName for this move")
 			}

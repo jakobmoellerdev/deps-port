@@ -7,11 +7,11 @@ import (
 )
 
 // TestLoadReplacements: deps has no built-in replacements list, so every replacements:*
-// preset in the chain becomes one note pointing at rules with replacementName (info for
-// replacements:all, which config:recommended pulls in; warn for a named move the file asked
-// for), and no translation writes builtins.replacements or rules for them.
+// preset in the chain becomes one warning pointing at rules with replacementName (also for
+// replacements:all, which config:recommended pulls in: its users lose Renovate's moves), and no
+// translation writes builtins.replacements or rules for them.
 func TestLoadReplacements(t *testing.T) {
-	const allNote = "info replacements:all: deps ships no built-in replacements list; add rules with replacementName for the moves you need"
+	const allNote = "warn replacements:all: deps ships no built-in replacements list, so Renovate's package moves (k8s.gcr.io to registry.k8s.io and the like) are not proposed; add rules with replacementName for the moves you need"
 	named := func(preset string) string {
 		return "warn replacements:" + preset + ": deps ships no built-in replacements list; add a rule with replacementName for this move"
 	}

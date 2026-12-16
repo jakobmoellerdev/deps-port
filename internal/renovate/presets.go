@@ -2,6 +2,8 @@ package renovate
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -15,8 +17,9 @@ import (
 
 // Renovate's built-in presets (config:recommended, :automergeMinor, schedule:weekly, …) are
 // Renovate's code, licensed AGPL-3.0-only. deps does not compile them in: they are kept as data
-// in PresetsFile (see third_party/renovate/README.md) and read at run time through Presets the
-// first time a configuration extends one.
+// in PresetsFile (see third_party/renovate/README.md), shipped as a separate file next to the
+// binary in the release archives and packages, and read at run time through Presets the first
+// time a configuration extends one.
 
 // PresetsFile is the repository path of the Renovate built-in presets deps translates.
 const PresetsFile = "third_party/renovate/presets.json"
@@ -24,7 +27,7 @@ const PresetsFile = "third_party/renovate/presets.json"
 // PresetsEnv names a local copy or URL of PresetsFile to read instead of the default.
 const PresetsEnv = "DEPS_RENOVATE_PRESETS"
 
-// PresetsURL returns the URL of PresetsFile in deps' repository at ref (a tag or branch).
+// PresetsURL returns the URL of PresetsFile in deps' repository at ref (a tag or commit).
 func PresetsURL(ref string) string {
 	return "https://raw.githubusercontent.com/open-component-model/deps/" + ref + "/" + PresetsFile
 }
@@ -36,6 +39,9 @@ const maxPresetsSize = 4 << 20
 type Presets struct {
 	Source string       // a local file, or an http(s) URL
 	Client *http.Client // fetches a URL Source; nil = http.DefaultClient
+	// SHA256 is the hex digest the file must have ("" = any): PresetsSHA256 ties a shipped or
+	// downloaded file to the PresetsFile this binary was built with.
+	SHA256 string
 
 	once sync.Once
 	m    map[string]any
@@ -63,6 +69,11 @@ func (p *Presets) load(ctx context.Context) (map[string]any, error) {
 	src, err := p.read(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if p.SHA256 != "" {
+		if sum := sha256.Sum256(src); hex.EncodeToString(sum[:]) != p.SHA256 {
+			return nil, fmt.Errorf("sha256 %x, want %s: not the file this deps was built with", sum, p.SHA256)
+		}
 	}
 	v, err := parseJSON5(src)
 	if err != nil {

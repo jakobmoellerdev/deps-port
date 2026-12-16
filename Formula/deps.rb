@@ -3,7 +3,9 @@ class Deps < Formula
   desc "Renovate-style dependency update pull requests from one static binary"
   homepage "https://github.com/open-component-model/deps"
   version "0.20.0"
-  license "Apache-2.0"
+  # share/deps/renovate/presets.json is Renovate's built-in presets file (AGPL-3.0-only), which deps
+  # reads at run time; the deps binary itself is Apache-2.0.
+  license all_of: ["Apache-2.0", "AGPL-3.0-only"]
 
   on_macos do
     on_arm do
@@ -32,6 +34,8 @@ class Deps < Formula
     bash_completion.install "completions/deps.bash" => "deps"
     zsh_completion.install "completions/_deps"
     fish_completion.install "completions/deps.fish"
+    # releases up to v0.20.0 have no renovate/; deps then downloads the file it needs
+    (pkgshare/"renovate").install Dir["renovate/*"] if File.directory?("renovate")
   end
 
   test do

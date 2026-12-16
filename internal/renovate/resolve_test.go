@@ -101,7 +101,7 @@ func TestResolvePresentationOnlyPresetsAreSilent(t *testing.T) {
 // (JSON5 by name) added.
 func testPresets(t testing.TB, extra map[string]string) *Presets {
 	t.Helper()
-	p := &Presets{Source: filepath.Join("..", "..", PresetsFile)}
+	p := &Presets{Source: filepath.Join("..", "..", PresetsFile), SHA256: PresetsSHA256} // fails when presets_sha256.go is stale (task presets:sha256)
 	m, err := p.load(t.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -217,7 +217,7 @@ func TestBuiltinPresetsUnavailable(t *testing.T) {
 }
 
 // The built-in presets file is fetched from an http(s) Source once, however many presets are
-// resolved with it.
+// resolved with it, and only a file with the pinned digest is used.
 func TestBuiltinPresetsURL(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("..", "..", PresetsFile))
 	if err != nil {
@@ -226,10 +226,14 @@ func TestBuiltinPresetsURL(t *testing.T) {
 	var hits int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits++
+		if r.URL.Path == "/changed.json" {
+			_, _ = w.Write(append(src, '\n'))
+			return
+		}
 		_, _ = w.Write(src)
 	}))
 	defer srv.Close()
-	p := &Presets{Source: srv.URL + "/presets.json", Client: srv.Client()}
+	p := &Presets{Source: srv.URL + "/presets.json", Client: srv.Client(), SHA256: PresetsSHA256}
 	for _, cfg := range []string{`{extends: ['config:recommended']}`, `{extends: [':automergeMinor', 'schedule:weekly']}`} {
 		r := &resolver{ctx: t.Context(), presets: p, notes: &notes{}}
 		if _, err := r.resolve(mustJSON5(t, cfg), nil, nil); err != nil {
@@ -238,6 +242,11 @@ func TestBuiltinPresetsURL(t *testing.T) {
 	}
 	if hits != 1 {
 		t.Errorf("requests = %d, want 1", hits)
+	}
+	changed := &Presets{Source: srv.URL + "/changed.json", Client: srv.Client(), SHA256: PresetsSHA256}
+	r := &resolver{ctx: t.Context(), presets: changed, notes: &notes{}}
+	if _, err := r.resolve(mustJSON5(t, `{extends: [':automergeMinor']}`), nil, nil); err == nil || !strings.Contains(err.Error(), "not the file this deps was built with") {
+		t.Errorf("changed file: err = %v", err)
 	}
 }
 

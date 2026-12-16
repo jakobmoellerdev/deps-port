@@ -11,12 +11,21 @@ under deps' Apache-2.0 license (see `REUSE.toml`).
 
 deps' Renovate compatibility (`deps migrate`, `--renovate`) needs the definitions to translate a
 Renovate config that extends built-in presets. deps does **not** compile this file into its
-binaries. It reads the file at run time, the first time a config extends a built-in preset, from:
+binaries. The release archives and packages ship it as a separate file, aggregated next to the
+binary with this README and the AGPL text as `LICENSE`:
+
+- archives: `renovate/presets.json` beside `deps`;
+- deb, rpm, Arch, Alpine, Homebrew and Nix: `<prefix>/share/deps/renovate/presets.json`.
+
+deps reads the file at run time, the first time a config extends a built-in preset, from:
 
 1. `$DEPS_RENOVATE_PRESETS`: a local copy of this file, or a URL to one, if set;
-2. otherwise, this file in deps' repository at the binary's release tag
-   (`https://raw.githubusercontent.com/open-component-model/deps/<tag>/third_party/renovate/presets.json`),
-   or at `main` for development builds.
+2. otherwise the shipped file above;
+3. otherwise this file in deps' repository at the release tag or commit the binary was built from
+   (`https://raw.githubusercontent.com/open-component-model/deps/<ref>/third_party/renovate/presets.json`).
+
+For 2 and 3, deps accepts only the file it was built with: `internal/renovate/presets_sha256.go`
+holds its sha256 (`task presets:sha256` regenerates it).
 
 Configs that extend no built-in preset never read it.
 

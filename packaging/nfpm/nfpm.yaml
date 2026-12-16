@@ -1,5 +1,6 @@
 # nfpm configuration of the Debian, RPM, Arch Linux and Alpine packages. packaging/nfpm/build.sh sets GOARCH,
-# PKG_VERSION, PKG_RELEASE, BIN and COMPLETIONS; every mtime is SOURCE_DATE_EPOCH.
+# PKG_VERSION, PKG_RELEASE, BIN, COMPLETIONS, LICENSE_FILE, RENOVATE_DIR and RENOVATE_LICENSE_FILE; every
+# mtime is SOURCE_DATE_EPOCH.
 name: deps
 arch: ${GOARCH}
 platform: linux
@@ -12,13 +13,30 @@ description: dependency updates for GitHub, Gitea and Forgejo repositories
 section: devel
 priority: optional
 homepage: https://github.com/open-component-model/deps
-license: Apache-2.0
+# deps is Apache-2.0; /usr/share/deps/renovate/presets.json (Renovate's built-in presets, read at run
+# time, not compiled in) is a separate AGPL-3.0-only file aggregated in the package.
+license: Apache-2.0 AND AGPL-3.0-only
 contents:
   - src: ${BIN}/deps_linux_${GOARCH}
     dst: /usr/bin/deps
     expand: true
     file_info:
       mode: 0755
+  - src: ${RENOVATE_DIR}/presets.json
+    dst: /usr/share/deps/renovate/presets.json
+    expand: true
+    file_info:
+      mode: 0644
+  - src: ${RENOVATE_DIR}/README.md
+    dst: /usr/share/deps/renovate/README.md
+    expand: true
+    file_info:
+      mode: 0644
+  - src: ${RENOVATE_LICENSE_FILE}
+    dst: /usr/share/deps/renovate/LICENSE
+    expand: true
+    file_info:
+      mode: 0644
   - src: ${COMPLETIONS}/bash
     dst: /usr/share/bash-completion/completions/deps
     expand: true

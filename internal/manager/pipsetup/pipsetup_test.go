@@ -54,27 +54,23 @@ func read(t *testing.T, f string) string {
 	return string(b)
 }
 
-// TestExtractRenovateFixture uses Renovate's pip_setup fixture
-// (lib/modules/manager/pip_setup/__fixtures__/setup.py) and finds the deps of its snapshot.
-func TestExtractRenovateFixture(t *testing.T) {
-	check(t, extract(t, read(t, "testdata/renovate-setup.py")), []want{
-		{50, DepTypeExtra, "celery", ">=3.1.13.0,<5.0", ""},
-		{53, DepTypeExtra, "logging_tree", ">=1.7", ""},
-		{54, DepTypeExtra, "pygments", ">=2.2", ""},
-		{55, DepTypeExtra, "psutil", ">=5.0", ""},
-		{56, DepTypeExtra, "objgraph", ">=3.0", ""},
-		{59, DepTypeExtra, "django", ">=1.11.23,<2.0", ""},
-		{62, DepTypeExtra, "flask", ">=0.11,<2.0", ""},
-		{63, DepTypeExtra, "blinker", ">=1.4,<2.0", ""},
-		{64, DepTypeExtra, "flask2", "==1.2.3", ""},
-		{76, DepTypeInstall, "gunicorn", ">=19.7.0,<20.0", ""},
-		{77, DepTypeInstall, "Werkzeug", ">=0.15.3,<0.16", ""},
-		{77, DepTypeInstall, "statsd", ">=3.2.1,<4.0", ""},
-		{78, DepTypeInstall, "requests", ">=2.10.0,<3.0", SkipIgnored},
-		{79, DepTypeInstall, "raven", ">=5.27.1,<7.0", ""},
-		{80, DepTypeInstall, "future", ">=0.15.2,<0.17", ""},
-		{81, DepTypeInstall, "ipaddress", ">=1.0.16,<2.0", ""},
-		{82, DepTypeInstall, "zope.interface", ">=5.5.2,<6.0.0", ""},
+// TestExtractLegacyLayout reads a setup.py with a distutils fallback, a C extension, a custom
+// command, `dict(...)` extras, entry points and classifiers: only the requirement literals with
+// a specifier are deps, a concatenated one is not, and a `# renovate: ignore` comment skips one.
+func TestExtractLegacyLayout(t *testing.T) {
+	check(t, extract(t, read(t, "testdata/legacy-distutils-setup.py")), []want{
+		{35, DepTypeInstall, "click", ">=7.1,<9", ""},
+		{36, DepTypeInstall, "PyYAML", ">=5.4", ""},
+		{36, DepTypeInstall, "urllib3", ">=1.26.5,<3", ""},
+		{37, DepTypeInstall, "certifi", ">=2023.7.22", SkipIgnored},
+		{38, DepTypeInstall, "msgpack", ">=1.0.2,<2", ""},
+		{39, DepTypeInstall, "importlib-metadata", ">=4.6", ""},
+		{40, DepTypeInstall, "ruamel.yaml", ">=0.17.21,<0.19", ""},
+		{45, DepTypeExtra, "kafka-python", ">=2.0.2,<3", ""},
+		{48, DepTypeExtra, "boto3", ">=1.26,<2", ""},
+		{49, DepTypeExtra, "google-cloud-storage", "==2.10.0", ""},
+		{50, DepTypeExtra, "azure-storage-blob", ">=12.14", ""},
+		{53, DepTypeExtra, "datadog", ">=0.47", ""},
 	})
 }
 

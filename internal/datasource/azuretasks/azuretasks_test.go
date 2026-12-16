@@ -119,13 +119,13 @@ func TestPublicListErrors(t *testing.T) {
 	}
 }
 
-// orgTasks is a trimmed GET https://dev.azure.com/<org>/_apis/distributedtask/tasks/ response
-// (the shape of Renovate's fixture): a built-in task in two versions, an extension task, and a
-// task without version.
+// orgTasks is a hand-written GET https://dev.azure.com/<org>/_apis/distributedtask/tasks/
+// response, reduced to the fields deps reads: a built-in task in two versions, an extension
+// task, and a task without version.
 const orgTasks = `{"count": 4, "value": [
-{"id": "e213ff0f-5d5c-4791-802d-52ea3e7be1f1", "name": "PowerShell", "version": {"major": 2, "minor": 247, "patch": 1, "isTest": false}, "serverOwned": true},
-{"id": "e213ff0f-5d5c-4791-802d-52ea3e7be1f1", "name": "PowerShell", "version": {"major": 1, "minor": 2, "patch": 3, "isTest": false}, "serverOwned": true},
-{"id": "e7a67fb8-8a05-4ffb-8a56-1a1ed0e5e46b", "name": "TerraformInstaller", "contributionIdentifier": "ms-devlabs.custom-terraform-tasks", "version": {"major": 0, "minor": 1, "patch": 15}},
+{"id": "3f9b0c52-6d1e-4a8b-9c47-0e2d5a7b18f4", "name": "CmdLine", "version": {"major": 2, "minor": 250, "patch": 1, "isTest": false}, "serverOwned": true},
+{"id": "3f9b0c52-6d1e-4a8b-9c47-0e2d5a7b18f4", "name": "CmdLine", "version": {"major": 1, "minor": 4, "patch": 0, "isTest": false}, "serverOwned": true},
+{"id": "4f8e2a71-9c3d-4b6e-8a05-d2c7e9f1b360", "name": "HelmDeployExt", "contributionIdentifier": "acme.helm-tools", "version": {"major": 0, "minor": 3, "patch": 8}},
 {"id": "00000000-0000-0000-0000-000000000000", "name": "NoVersion", "version": null}
 ]}`
 
@@ -142,10 +142,10 @@ func TestOrganization(t *testing.T) {
 	defer srv.Close()
 	s := New(srv.Client(), nil, env(map[string]string{"DEPS_AZURE_DEVOPS_URL": srv.URL + "/org/", "DEPS_AZURE_DEVOPS_TOKEN": "pat"}))
 	for name, want := range map[string][]string{
-		"powershell":                           {"2.247.1", "1.2.3", "2.247", "2", "1.2", "1"},
-		"E213FF0F-5D5C-4791-802D-52EA3E7BE1F1": {"2.247.1", "1.2.3", "2.247", "2", "1.2", "1"},
-		"ms-devlabs.custom-terraform-tasks.TerraformInstaller":                   {"0.1.15", "0.1", "0"},
-		"ms-devlabs.custom-terraform-tasks.e7a67fb8-8a05-4ffb-8a56-1a1ed0e5e46b": {"0.1.15", "0.1", "0"},
+		"cmdline":                                              {"2.250.1", "1.4.0", "2.250", "2", "1.4", "1"},
+		"3F9B0C52-6D1E-4A8B-9C47-0E2D5A7B18F4":                 {"2.250.1", "1.4.0", "2.250", "2", "1.4", "1"},
+		"acme.helm-tools.HelmDeployExt":                        {"0.3.8", "0.3", "0"},
+		"acme.helm-tools.4f8e2a71-9c3d-4b6e-8a05-d2c7e9f1b360": {"0.3.8", "0.3", "0"},
 	} {
 		rs, err := s.Releases(t.Context(), dep.Dep{Name: name}, "")
 		if err != nil {
@@ -167,17 +167,17 @@ func TestOrganization(t *testing.T) {
 		t.Error("organization without token")
 	}
 	bad := New(srv.Client(), nil, env(map[string]string{"DEPS_AZURE_DEVOPS_URL": srv.URL + "/org", "DEPS_AZURE_DEVOPS_TOKEN": "wrong"}))
-	if _, err := bad.Releases(t.Context(), dep.Dep{Name: "PowerShell"}, ""); err == nil || !strings.Contains(err.Error(), "HTTP 401") {
+	if _, err := bad.Releases(t.Context(), dep.Dep{Name: "CmdLine"}, ""); err == nil || !strings.Contains(err.Error(), "HTTP 401") {
 		t.Errorf("wrong token: err = %v", err)
 	}
 	malformed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"value": [`)) }))
 	defer malformed.Close()
 	m := New(malformed.Client(), nil, env(map[string]string{"DEPS_AZURE_DEVOPS_URL": malformed.URL, "DEPS_AZURE_DEVOPS_TOKEN": "pat"}))
-	if _, err := m.Releases(t.Context(), dep.Dep{Name: "PowerShell"}, ""); err == nil || !strings.Contains(err.Error(), "unexpected EOF") {
+	if _, err := m.Releases(t.Context(), dep.Dep{Name: "CmdLine"}, ""); err == nil || !strings.Contains(err.Error(), "unexpected EOF") {
 		t.Errorf("malformed: err = %v", err)
 	}
 	invalid := New(srv.Client(), nil, env(map[string]string{"DEPS_AZURE_DEVOPS_URL": "http://[::1", "DEPS_AZURE_DEVOPS_TOKEN": "pat"}))
-	if _, err := invalid.Releases(t.Context(), dep.Dep{Name: "PowerShell"}, ""); err == nil {
+	if _, err := invalid.Releases(t.Context(), dep.Dep{Name: "CmdLine"}, ""); err == nil {
 		t.Error("invalid URL: want error")
 	}
 }

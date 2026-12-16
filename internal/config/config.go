@@ -239,7 +239,7 @@ type Config struct {
 	// UseBaseBranchConfig is Renovate's useBaseBranchConfig.
 	UseBaseBranchConfig string    `yaml:"useBaseBranchConfig" scope:"run" jsonschema:"default=none" jsonschema_description:"Config of the base branches run resolves from their own tip (baseBranches, explain --base, preview --base): none (the checkout's config), merge (the config file of the same name on the base branch is merged over the checkout's config as extends merges, the base's keys winning; a base without the file is a config error), merge-if-present (as merge, a base without the file uses the checkout's config). The keys that span the run (baseBranches, useBaseBranchConfig, branchPrefix, the PR limits, prNotPendingHours, git, the rebase settings, the dashboard) stay the checkout's."`
 	RebaseWhen          string    `yaml:"rebaseWhen" scope:"run" jsonschema:"default=conflicted" jsonschema_description:"When to rebuild an open update PR whose content is unchanged: conflicted (only when not mergeable), behind-base-branch (also when the base branch moved), never (only when its content changes)."`
-	Builtins            Builtins  `yaml:"builtins" jsonschema_description:"Switches of built-in behaviors, all on by default: OSV security lookups, the built-in monorepo groups and the built-in replacements."`
+	Builtins            Builtins  `yaml:"builtins" jsonschema_description:"Switches of built-in behaviors, on by default: OSV security lookups and the built-in monorepo groups."`
 	Git                 Git       `yaml:"git" scope:"run" jsonschema_description:"Commit identity and how deps commits."`
 	PRConcurrentLimit   int       `yaml:"prConcurrentLimit" scope:"run" jsonschema:"minimum=0,default=0" jsonschema_description:"Maximum number of open managed PRs; new PRs are only created below it. 0 means unlimited."`
 	PRHourlyLimit       int       `yaml:"prHourlyLimit" scope:"run" jsonschema:"minimum=0,default=0" jsonschema_description:"Maximum number of managed PRs created per hour, counting existing PRs by creation time. 0 means unlimited."`
@@ -383,11 +383,6 @@ func (c *Config) MonoreposEnabled() bool { return c.Builtins.Monorepos == nil ||
 // GitIgnoreEnabled reports whether discovery skips the paths .gitignore ignores (default
 // true).
 func (c *Config) GitIgnoreEnabled() bool { return c.GitIgnore == nil || *c.GitIgnore }
-
-// ReplacementsEnabled reports whether the built-in replacements apply (default true).
-func (c *Config) ReplacementsEnabled() bool {
-	return c.Builtins.Replacements == nil || *c.Builtins.Replacements
-}
 
 // GomodUpdateImportPathsEnabled reports whether major module path updates are proposed
 // (gomod.updateImportPaths, default true).
@@ -596,9 +591,10 @@ type Git struct {
 
 // Builtins switches deps' built-in behaviors (each on when unset).
 type Builtins struct {
-	Security     *bool `yaml:"security" jsonschema:"default=true" jsonschema_description:"Look up OSV advisories and propose security updates that bypass allow, allowedUpdateTypes and schedule."`
-	Monorepos    *bool `yaml:"monorepos" jsonschema:"default=true" jsonschema_description:"Group deps released from one source repository (built-in list, e.g. kubernetes, opentelemetry-go, babel) into one PR, and the Ruby version (the Gemfile ruby directive, .ruby-version, asdf and mise ruby) into the group ruby; rules can override the group."`
-	Replacements *bool `yaml:"replacements" jsonschema:"default=true" jsonschema_description:"Replace packages that moved or were renamed upstream with a replacement update: the built-in list generated from Renovate's replacements presets (lib/data/replacements.json, the moves deps can write: e.g. k8s.gcr.io/* images to registry.k8s.io/*, npm jade to pug 2.0.0, google-github-actions/release-please-action to googleapis/release-please-action). Rules' replacementName overrides an entry; updateTypes: [replacement] with ignore: true switches replacements off per dep."`
+	Security  *bool `yaml:"security" jsonschema:"default=true" jsonschema_description:"Look up OSV advisories and propose security updates that bypass allow, allowedUpdateTypes and schedule."`
+	Monorepos *bool `yaml:"monorepos" jsonschema:"default=true" jsonschema_description:"Group deps released from one source repository (built-in list, e.g. kubernetes, opentelemetry-go, babel) into one PR, and the Ruby version (the Gemfile ruby directive, .ruby-version, asdf and mise ruby) into the group ruby; rules can override the group."`
+	// Replacements is accepted for configs of earlier deps versions and ignored (Lint warns).
+	Replacements *bool `yaml:"replacements" jsonschema_description:"Deprecated, no effect: deps no longer ships a built-in replacements list. Move packages with rules that set replacementName instead."`
 }
 
 // Dashboard holds the dependency dashboard settings.
@@ -647,7 +643,7 @@ type Rule struct {
 	Settings `yaml:",inline" jsonschema_variant:"rule"`
 	Allow    string `yaml:"allow" jsonschema_description:"New versions must satisfy this Masterminds semver constraint (e.g. '< 7'), or match Renovate's regex form '/<RE2>/' (e.g. '/^\\d+\\.\\d+$/'; '!/<RE2>/' rejects matches; flag i allowed) against the version as written."`
 	// AllowedUpdateTypes replaces the update types the policy allows; nil keeps them.
-	AllowedUpdateTypes []string `yaml:"allowedUpdateTypes" jsonschema_description:"Update types allowed for matching deps; replaces the earlier list (all five types by default). Replacements are not listed here: they are switched off with ignore (updateTypes: [replacement]) or replacements: false."`
+	AllowedUpdateTypes []string `yaml:"allowedUpdateTypes" jsonschema_description:"Update types allowed for matching deps; replaces the earlier list (all five types by default). Replacements are not listed here: they are switched off with ignore (updateTypes: [replacement])."`
 	// Versioning overrides the dep's scheme before resolution, so it is a pre-policy field.
 	Versioning string `yaml:"versioning" jsonschema_description:"Versioning scheme overriding the manager's: tag, go, docker, node, semver, loose, cargo, pep440, hashicorp, maven, ivy, ruby, conda, composer, julia, bazel-module, nuget, rpm, apk, deb, pub, hex, nixpkgs, glasskube, kubernetes-api, or regex:<RE2> with named groups major, minor, patch, build, revision, prerelease and compatibility, at least one of major, minor and patch; (?<name>) and (?P<name>) syntax both work. Cannot be combined with updateTypes."`
 	// ExtractVersion replaces the dep's release-name mapping before resolution (pre-policy).
@@ -656,7 +652,7 @@ type Rule struct {
 	RegistryURLs []string `yaml:"registryUrls" jsonschema_description:"Registry URLs replacing those of matching apk, deb and rpm deps (Renovate's packageRules registryUrls), in the datasource's form (custom[].registryUrl): e.g. https://deb.debian.org/debian?suite=trixie&components=main&binaryArch=amd64 for the apt-get install pins of a Dockerfile, which are skipped as unknown registry without one, or another Alpine release for apk add pins. The last matching rule setting it wins; other datasources ignore it. Cannot be combined with updateTypes or currentAge."`
 	// ReplacementName and ReplacementVersion move matching deps to another package (Renovate's
 	// options of the same names); pre-policy fields.
-	ReplacementName    string   `yaml:"replacementName" jsonschema_description:"Replace matching deps with this package (image, npm package, owner/repo[/path] action, Go module path, group:artifact, chart or registry address; with replacementPrefix, the new prefix) in one replacement update instead of their usual updates, which run proposes once the replacement's PR is closed. The version is kept unless replacementVersion is set, and the new package must have it (else the dep is skipped with the reason). Supported by the docker, gitlabci, kustomize, helm, terraform (providers, registry modules, images), terragrunt, tflint, maven, gradle, npm, github-actions and gomod managers where the name is written literally (see the managers reference). Overrides earlier rules and the built-in replacements. updates lists do not apply to replacements; select them with updateTypes: [replacement]. Cannot be combined with updateTypes or currentAge."`
+	ReplacementName    string   `yaml:"replacementName" jsonschema_description:"Replace matching deps with this package (image, npm package, owner/repo[/path] action, Go module path, group:artifact, chart or registry address; with replacementPrefix, the new prefix) in one replacement update instead of their usual updates, which run proposes once the replacement's PR is closed. The version is kept unless replacementVersion is set, and the new package must have it (else the dep is skipped with the reason). Supported by the docker, gitlabci, kustomize, helm, terraform (providers, registry modules, images), terragrunt, tflint, maven, gradle, npm, github-actions and gomod managers where the name is written literally (see the managers reference). Overrides earlier rules. updates lists do not apply to replacements; select them with updateTypes: [replacement]. Cannot be combined with updateTypes or currentAge."`
 	ReplacementVersion string   `yaml:"replacementVersion" jsonschema_description:"Version written with replacementName (the new package's version; an npm range keeps its operator); empty keeps the current version. Requires replacementName."`
 	ReplacementPrefix  string   `yaml:"replacementPrefix" jsonschema_description:"Prefix of the dep name that replacementName replaces, for moves of many names at once (Renovate's replacementNameTemplate with replace): with replacementPrefix: k8s.gcr.io/ and replacementName: registry.k8s.io/, k8s.gcr.io/pause becomes registry.k8s.io/pause. Deps whose name does not start with it get no replacement from the rule. Requires replacementName."`
 	Group              *string  `yaml:"group" jsonschema_description:"Group name: all deps with the same group share one PR. The empty string clears the group an earlier rule set, so matching deps get their own PRs again (Renovate's groupName: null)."`

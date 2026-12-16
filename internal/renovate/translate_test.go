@@ -24,7 +24,7 @@ func load(t *testing.T, src string) (*Result, error) {
 	if err := os.WriteFile(filepath.Join(dir, "renovate.json"), []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	return Load(t.Context(), dir, "", nil)
+	return Load(t.Context(), dir, "", nil, testPresets(t, nil))
 }
 
 // section returns the lines of top-level key k of the translated YAML, without the key line.
@@ -98,7 +98,6 @@ prHourlyLimit: 2
 builtins:
   security: true
   monorepos: false
-  replacements: false
 rebaseWhen: conflicted
 minimumReleaseAgeBehaviour: timestamp-required
 ignorePaths: ['**/node_modules/**', '**/bower_components/**']
@@ -821,7 +820,6 @@ rangeStrategy: pin
 builtins:
   security: false
   monorepos: false
-  replacements: false
 rebaseWhen: behind-base-branch
 minimumReleaseAge: 7 days
 minimumReleaseAgeBehaviour: timestamp-required
@@ -1312,14 +1310,14 @@ func TestLoadMissing(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "package.json"), []byte(`{"name": "x"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := Load(t.Context(), dir, "", nil)
+	_, err := Load(t.Context(), dir, "", nil, nil)
 	if err == nil || !strings.HasPrefix(err.Error(), "no Renovate config in "+dir+" (looked for renovate.json, renovate.jsonc") {
 		t.Errorf("err = %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "package.json"), []byte(`{"renovate": {"branchPrefix": "pkg/"}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	res, err := Load(t.Context(), dir, "", nil)
+	res, err := Load(t.Context(), dir, "", nil, nil)
 	if err != nil || !strings.Contains(string(res.YAML), "\nbranchPrefix: pkg/\n") {
 		t.Errorf("package.json renovate key: %v", err)
 	}

@@ -119,7 +119,8 @@ func TestParsePEP440Allocs(t *testing.T) {
 
 func TestComparePEP440(t *testing.T) {
 	s := get(t, "pep440")
-	// PEP 440's ordering example, then epochs, then local segment rules.
+	// PEP 440's ordering example (https://peps.python.org/pep-0440/#summary-of-permitted-suffixes-and-relative-ordering),
+	// then epochs, then local segment rules.
 	for _, order := range [][]string{
 		{
 			"1.0.dev456", "1.0a1", "1.0a2.dev456", "1.0a12.dev456", "1.0a12", "1.0b1.dev456", "1.0b2", "1.0b2.post345.dev456",

@@ -26,7 +26,7 @@ var (
 	pipxGitHubRe = regexp.MustCompile(`^git\+https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9_.-]+?)(?:\.git)?$`)
 )
 
-// aquaExtract maps the tags of an aqua package's repository to versions (Renovate's).
+// aquaExtract maps the tags of an aqua package's repository to versions (an optional "v" dropped).
 const aquaExtract = `^v?(?<version>.+)$`
 
 // goModExtract maps Go module versions to the versions mise writes (without "v").

@@ -495,8 +495,7 @@ func TestAsdfJVMTools(t *testing.T) {
 	}
 }
 
-// Tools of the larger table (after Renovate's asdf/mise tables), as written in real
-// .tool-versions files.
+// Tools of the larger table, as written in real .tool-versions files.
 func TestAsdfMoreTools(t *testing.T) {
 	in := "terraform-ls 0.36.4\n" +
 		"kubectx 0.9.5\n" +

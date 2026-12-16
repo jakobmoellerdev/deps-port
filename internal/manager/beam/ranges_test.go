@@ -6,8 +6,8 @@ import (
 	"github.com/open-component-model/deps/internal/dep"
 )
 
-// The rewrites follow Renovate's hex versioning (lib/modules/versioning/hex, on top of its npm
-// versioning) and the examples of the mix and gleam manager docs.
+// The rewrites follow Hex version requirements (https://hexdocs.pm/elixir/Version.html#module-requirements):
+// `~>` at its precision, `and`/`or` combinations, and exact `==` or bare versions.
 func TestNewRange(t *testing.T) {
 	for _, tt := range []struct {
 		rng, v, strategy, want string
@@ -17,23 +17,23 @@ func TestNewRange(t *testing.T) {
 		{"~> 1.7", "2.1.0", "replace", "~> 2.1"},
 		{"~> 1.7.2", "2.1.0", "update-lockfile", "~> 2.1.0"},
 		{"~>1.7.2", "2.1.0", "", "~>2.1.0"},
-		{"== 0.12.0", "0.13.0", "", "== 0.13.0"},
-		{"0.12.0", "0.13.0", "", "0.13.0"},
+		{"== 2.3.1", "2.4.0", "", "== 2.4.0"},
+		{"2.3.1", "2.4.0", "", "2.4.0"},
 		{">= 1.0.0 and < 2.0.0", "2.1.0", "", ">= 2.1.0 and < 3.0.0"},
 		{"> 1.0.0 and < 2.0.0", "2.1.0", "", ">= 2.1.0 and < 3.0.0"},
-		{"<= 0.38.0", "0.39.0", "", "<= 0.39.0"},
-		{"< 0.15.0", "0.16.0", "", "< 0.17.0"},
+		{"<= 4.2.0", "4.5.1", "", "<= 4.5.1"},
+		{"< 3.4.0", "3.5.0", "", "< 3.6.0"},
 		{"~> 1.0 or ~> 2.0", "3.1.0", "", "~> 3.1"},
 		{"~> 1.7 and != 1.7.2", "2.0.0", "", "~> 2.0 and != 1.7.2"},
 		{"~> 2.0.0-rc.0", "2.1.0-rc.1", "", "~> 2.1.0-rc.1"},
 		// widen: upper bounds move, else the replaced last alternative is appended.
 		{">= 0.44.0 and < 2.0.0", "2.1.0", dep.RangeWiden, ">= 0.44.0 and < 3.0.0"},
-		{">= 0.14.0 and < 0.15.0", "0.16.0", dep.RangeWiden, ">= 0.14.0 and < 0.17.0"},
-		{"<= 0.38.0", "0.39.0", dep.RangeWiden, "<= 0.39.0"},
+		{">= 3.2.0 and < 3.4.0", "3.5.0", dep.RangeWiden, ">= 3.2.0 and < 3.6.0"},
+		{"<= 4.2.0", "4.5.1", dep.RangeWiden, "<= 4.5.1"},
 		{"~> 1.7", "2.1.0", dep.RangeWiden, "~> 1.7 or ~> 2.1"},
 		{"~> 1.0 or ~> 2.0", "3.1.0", dep.RangeWiden, "~> 1.0 or ~> 2.0 or ~> 3.1"},
-		{"< 1.7.0 or ~> 1.7.1", "1.8.2", dep.RangeWiden, "< 1.7.0 or ~> 1.7.1 or ~> 1.8.2"},
-		{"== 0.12.0", "0.13.0", dep.RangeWiden, "== 0.13.0"},
+		{"< 2.0.0 or ~> 2.0.3", "2.2.4", dep.RangeWiden, "< 2.0.0 or ~> 2.0.3 or ~> 2.2.4"},
+		{"== 2.3.1", "2.4.0", dep.RangeWiden, "== 2.4.0"},
 		// bump: the lower bounds of the first alternative admitting the version.
 		{"~> 1.7", "1.9.3", "bump", "~> 1.9"},
 		{"~> 1.7.2", "1.7.5", "bump", "~> 1.7.5"},

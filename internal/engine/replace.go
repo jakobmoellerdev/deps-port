@@ -63,35 +63,26 @@ func (r *resolver) updates(t *Trace, scheme versioning.Scheme, vulns func() []Vu
 
 // replaceable reports whether the pre-policy names a replacement (config.Policy.ReplacementName)
 // that the dep's manager can write (manager.Renamer, dep.Dep.Renamable). A replacement it
-// cannot write is logged: a warning for a rule's, at debug level for a built-in one.
+// cannot write is logged as a warning.
 func (r *resolver) replaceable() bool {
 	p := &r.pol.pre
 	if p.ReplacementName == "" {
 		return false
 	}
 	if r.renamer == nil || !r.d.Renamable() {
-		slog.Log(r.ctx, r.replacementLevel(), "replacement not supported for this dependency", "file", r.d.File, "line", r.d.Line, "name", r.d.Name, "manager", r.d.Manager, "replacement", p.ReplacementName)
+		slog.WarnContext(r.ctx, "replacement not supported for this dependency", "file", r.d.File, "line", r.d.Line, "name", r.d.Name, "manager", r.d.Manager, "replacement", p.ReplacementName)
 		return false
 	}
 	return true
 }
 
-// replacementLevel is the log level of a replacement that does not apply: a warning for a
-// rule's (the user asked for it), debug for a built-in one.
-func (r *resolver) replacementLevel() slog.Level {
-	if r.pol.pre.Replacement != "" {
-		return slog.LevelDebug
-	}
-	return slog.LevelWarn
-}
-
 // replacementUpdate is the replacement update of the dep: the name moves to the pre-policy's
 // ReplacementName, the version to its ReplacementVersion (the current one when unset). The new
 // name must have that version: its releases are listed once. A replacement that cannot apply
-// (a missing version, or a new version of a shared version definition) is notApplied. A
-// digest-pinned dep (or one under pin: digest) gets the digest of the new version, so the
-// replaced reference stays pinned. Advisories of the old package do not apply. A replacement
-// naming the dep's current name and version is no update (nil).
+// (a missing version, or a new version of a shared version definition) skips the dep with the
+// reason (dep.SkipError). A digest-pinned dep (or one under pin: digest) gets the digest of
+// the new version, so the replaced reference stays pinned. Advisories of the old package do
+// not apply. A replacement naming the dep's current name and version is no update (nil).
 func (r *resolver) replacementUpdate() (*dep.Update, error) {
 	d, p := r.d, &r.pol.pre
 	nd, err := r.renamer.Rename(d, p.ReplacementName)
@@ -105,7 +96,7 @@ func (r *resolver) replacementUpdate() (*dep.Update, error) {
 	if d.VersionRef != "" && version != d.Version {
 		// A version definition (a Maven property, a Gradle version.ref) other deps can share:
 		// writing the new package's version there would move them too.
-		return r.notApplied("replacement " + p.ReplacementName + " would change the version definition " + d.VersionRef)
+		return nil, &dep.SkipError{Reason: "replacement " + p.ReplacementName + " would change the version definition " + d.VersionRef}
 	}
 	dir := filepath.Join(r.root, filepath.FromSlash(path.Dir(d.File)))
 	rels, err := r.ds.Releases(r.ctx, nd, dir)
@@ -125,7 +116,7 @@ func (r *resolver) replacementUpdate() (*dep.Update, error) {
 		}
 	}
 	if !found {
-		return r.notApplied("replacement " + p.ReplacementName + " has no version " + version)
+		return nil, &dep.SkipError{Reason: "replacement " + p.ReplacementName + " has no version " + version}
 	}
 	up := dep.Update{Dep: d, Type: dep.Replacement, NewName: p.ReplacementName, NewVersion: version, Bucket: ReplacementBucket}
 	if digestCapable(d) && (d.Digest != "" || p.Pin == config.PinDigest) {
@@ -140,16 +131,6 @@ func (r *resolver) replacementUpdate() (*dep.Update, error) {
 		up.NewDigest = digest
 	}
 	return &up, nil
-}
-
-// notApplied handles a replacement that cannot apply for reason: a rule's skips the dep with
-// it, a built-in one leaves the dep to its usual updates (nil, logged at debug level).
-func (r *resolver) notApplied(reason string) (*dep.Update, error) {
-	if r.pol.pre.Replacement != "" {
-		slog.DebugContext(r.ctx, "built-in replacement not applied", "name", r.d.Name, "reason", reason)
-		return nil, nil
-	}
-	return nil, &dep.SkipError{Reason: reason}
 }
 
 // trimZeros drops the trailing ".0" parts of a version (5.0.0 → 5).

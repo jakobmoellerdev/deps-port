@@ -13,8 +13,9 @@ import (
 )
 
 // serve answers like Glasskube's package repository: /packages/<name>/versions.yaml and
-// /packages/<name>/<version>/package.yaml from testdata (fetched 2026-11-09 from
-// https://packages.dl.glasskube.dev/packages), /dl/... with a 307 redirect to /packages/...
+// /packages/<name>/<version>/package.yaml from testdata (the versions files and cert-manager's
+// manifest fetched 2026-11-09 from https://packages.dl.glasskube.dev/packages; cloudnative-pg's
+// manifest written for these tests), /dl/... with a 307 redirect to /packages/...
 // as packages.dl.glasskube.dev does, /other/ with an empty repository (404), /broken/ with
 // HTTP 500 and malformed or empty documents, and 404 for anything else. hits counts requests
 // by path.

@@ -1016,64 +1016,39 @@ func TestMonorepoList(t *testing.T) {
 	}
 }
 
-// TestReplacementPolicy: the built-in replacements (prefix moves, currentVersion-gated
-// entries) set the pre-policy's replacement, a rule's replacementName replaces the built-in
-// one with its own version, and replacements: false turns the built-in list off only.
+// TestReplacementPolicy: a rule's replacementName (with replacementPrefix, the old prefix
+// swapped for it) sets the pre-policy's replacement with the rule's version; deps without a
+// matching rule get none, whatever the deprecated builtins.replacements says.
 func TestReplacementPolicy(t *testing.T) {
 	const rules = "rules: [{names: [request], replacementName: got, replacementVersion: 12.0.0}, {names: [jade], replacementName: '@x/pug'}, {managers: [docker], replacementPrefix: quay.io/old/, replacementName: ghcr.io/new/}," +
 		" {managers: [helm], replacementPrefix: 'ghcr.io/old/charts/', replacementName: 'ghcr.io/new/charts/'}]\n"
-	c, err := load(t, ".deps.yaml", rules)
-	if err != nil {
-		t.Fatal(err)
-	}
-	off, err := load(t, ".deps.yaml", "builtins: {replacements: false}\n"+rules)
-	if err != nil {
-		t.Fatal(err)
+	var cfgs []*Config
+	for _, head := range []string{"", "builtins: {replacements: true}\n", "builtins: {replacements: false}\n"} {
+		c, err := load(t, ".deps.yaml", head+rules)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfgs = append(cfgs, c)
 	}
 	for _, tc := range []struct {
-		cfg                    *Config
-		d                      dep.Dep
-		name, version, builtin string
+		d             dep.Dep
+		name, version string
 	}{
-		{c, dep.Dep{Manager: "docker", Name: "k8s.gcr.io/ingress-nginx/controller", Version: "v1.9.0", Versioning: "docker"}, "registry.k8s.io/ingress-nginx/controller", "", "k8s-registry-move"},
-		{c, dep.Dep{Manager: "gitlabci", Name: "k8s.gcr.io/pause", Version: "3.9", Versioning: "docker"}, "registry.k8s.io/pause", "", "k8s-registry-move"},
-		{c, dep.Dep{Manager: "helm", Name: "k8s.gcr.io/pause", Version: "3.9"}, "", "", ""},
-		{c, dep.Dep{Manager: "helm", Name: "cilium", Source: "oci://ghcr.io/home-operations/charts-mirror", Version: "1.18.6", Versioning: "semver"}, "quay.io/cilium/charts/cilium", "1.18.6", "home-operations-to-official"},
-		{c, dep.Dep{Manager: "docker", Name: "owasp/zap2docker-stable", Version: "2.13.0", Versioning: "docker"}, "zaproxy/zap-stable", "2.14.0", "zap"},
-		{c, dep.Dep{Manager: "docker", Name: "owasp/zap2docker-stable", Version: "2.14.0", Versioning: "docker"}, "", "", ""},
-		{c, dep.Dep{Manager: "npm", Name: "eslint-plugin-node", Version: "11.0.0", Locked: "11.1.0", Versioning: "semver"}, "eslint-plugin-n", "14.0.0", "eslint-plugin-node-to-maintained-fork"},
-		{c, dep.Dep{Manager: "npm", Name: "eslint-plugin-node", Version: "10.0.0", Versioning: "semver"}, "", "", ""},
-		{c, dep.Dep{Manager: "npm", Name: "jade", Version: "1.11.0", Versioning: "semver"}, "@x/pug", "", ""},
-		{c, dep.Dep{Manager: "npm", Name: "request", Version: "2.88.0", Versioning: "semver"}, "got", "12.0.0", ""},
-		{off, dep.Dep{Manager: "npm", Name: "cucumber", Version: "6.0.0", Versioning: "semver"}, "", "", ""},
-		{c, dep.Dep{Manager: "docker", Name: "quay.io/old/app", Version: "1.0", Versioning: "docker"}, "ghcr.io/new/app", "", ""},
-		{c, dep.Dep{Manager: "docker", Name: "quay.io/other/app", Version: "1.0", Versioning: "docker"}, "", "", ""},
+		{dep.Dep{Manager: "npm", Name: "jade", Version: "1.11.0", Versioning: "semver"}, "@x/pug", ""},
+		{dep.Dep{Manager: "npm", Name: "request", Version: "2.88.0", Versioning: "semver"}, "got", "12.0.0"},
+		{dep.Dep{Manager: "npm", Name: "cucumber", Version: "6.0.0", Versioning: "semver"}, "", ""},
+		{dep.Dep{Manager: "docker", Name: "k8s.gcr.io/pause", Version: "3.9", Versioning: "docker"}, "", ""},
+		{dep.Dep{Manager: "docker", Name: "quay.io/old/app", Version: "1.0", Versioning: "docker"}, "ghcr.io/new/app", ""},
+		{dep.Dep{Manager: "docker", Name: "quay.io/other/app", Version: "1.0", Versioning: "docker"}, "", ""},
 		// An OCI helm chart matches the prefix with its full reference (packageName), not its
 		// bare chart name.
-		{c, dep.Dep{Manager: "helm", Name: "cilium", Source: "oci://ghcr.io/old/charts", Version: "1.18.6", Versioning: "semver"}, "ghcr.io/new/charts/cilium", "", ""},
-		{c, dep.Dep{Manager: "helm", Name: "cilium", Source: "oci://ghcr.io/other/charts", Version: "1.18.6", Versioning: "semver"}, "", "", ""},
-		{off, dep.Dep{Manager: "npm", Name: "request", Version: "2.88.0", Versioning: "semver"}, "got", "12.0.0", ""},
+		{dep.Dep{Manager: "helm", Name: "cilium", Source: "oci://ghcr.io/old/charts", Version: "1.18.6", Versioning: "semver"}, "ghcr.io/new/charts/cilium", ""},
+		{dep.Dep{Manager: "helm", Name: "cilium", Source: "oci://ghcr.io/other/charts", Version: "1.18.6", Versioning: "semver"}, "", ""},
 	} {
-		p := tc.cfg.Policy(tc.d)
-		if p.ReplacementName != tc.name || p.ReplacementVersion != tc.version || p.Replacement != tc.builtin {
-			t.Errorf("%s %s@%s: replacement %q %q (built-in %q), want %q %q (%q)", tc.d.Manager, tc.d.Name, tc.d.Version, p.ReplacementName, p.ReplacementVersion, p.Replacement, tc.name, tc.version, tc.builtin)
-		}
-	}
-}
-
-func TestReplacementList(t *testing.T) {
-	for _, r := range Replacements {
-		if r.Name == "" || r.To == "" || len(r.Names)+len(r.Patterns) == 0 || len(r.Managers) == 0 {
-			t.Errorf("bad entry %+v", r)
-		}
-		for _, mgr := range r.Managers {
-			if !slices.Contains(Managers, mgr) {
-				t.Errorf("%s: unknown manager %q", r.Name, mgr)
-			}
-		}
-		for _, g := range r.Names {
-			if !doublestar.ValidatePattern(g) {
-				t.Errorf("%s: invalid glob %q", r.Name, g)
+		for i, c := range cfgs {
+			p := c.Policy(tc.d)
+			if p.ReplacementName != tc.name || p.ReplacementVersion != tc.version {
+				t.Errorf("config %d, %s %s@%s: replacement %q %q, want %q %q", i, tc.d.Manager, tc.d.Name, tc.d.Version, p.ReplacementName, p.ReplacementVersion, tc.name, tc.version)
 			}
 		}
 	}

@@ -12,7 +12,7 @@ import (
 // inline triple-quoted long_description, as many setup.py files carry, once per op.
 func BenchmarkExtract(b *testing.B) {
 	var srcs [][]byte
-	for _, f := range []string{"testdata/renovate-setup.py", "testdata/black-22.1.0.py"} {
+	for _, f := range []string{"testdata/legacy-distutils-setup.py", "testdata/black-22.1.0.py"} {
 		src, err := os.ReadFile(f)
 		if err != nil {
 			b.Fatal(err)

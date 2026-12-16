@@ -6,15 +6,15 @@ import (
 	"github.com/open-component-model/deps/internal/dep"
 )
 
-// The expectations follow Renovate's glasskube versioning tests
-// (lib/modules/versioning/glasskube/index.spec.ts).
+// A Glasskube package version is SemVer with an optional `v`, whose first build identifier
+// is the package revision: `v0.9.4+3` is the third Glasskube package of upstream 0.9.4.
 
 func TestGlasskubeValid(t *testing.T) {
 	s := get(t, "glasskube")
 	for v, want := range map[string]bool{
-		"alpha": false, "v1": false, "v1.2": false, "v1.2.3": true, "v1.2.3+1": true, "v1.2.3-1": true,
-		"v1.2.3-1+1": true, "1.2.3-1+1": true, "v01.2.3": false, "v1.2.3+": false, "vv1.2.3": false, "": false,
-		"v1.17.0+2": true, "v1.2.3+build.5": true,
+		"rc": false, "v4": false, "v4.0": false, "v4.0.7": true, "v4.0.7+5": true, "v4.0.7-beta.2": true,
+		"v4.0.7-beta.2+5": true, "4.0.7-beta.2+5": true, "v04.0.7": false, "v4.0.7+": false, "vv4.0.7": false, "": false,
+		"v1.17.0+2": true, "v4.0.7+build.5": true,
 	} {
 		if got := s.Valid(v); got != want {
 			t.Errorf("Valid(%q) = %v, want %v", v, got, want)
@@ -28,12 +28,14 @@ func TestCompareGlasskube(t *testing.T) {
 		a, b string
 		want int
 	}{
-		// Renovate's isGreaterThan(b, a) cases.
-		{"v1.2.3", "v1.2.3+1", -1},
-		{"v1.2.3+1", "v1.2.3+2", -1},
-		{"v1.2.3-1", "v1.2.3+1", -1},
-		{"v1.2.3-1+1", "v1.2.3+1", -1},
-		{"v1.2.3-1", "v1.2.3-1+1", -1},
+		// A revision outranks none; a later revision outranks an earlier one; a release
+		// outranks its prerelease of the same revision; a prerelease's revision outranks the
+		// bare prerelease.
+		{"v0.9.4", "v0.9.4+3", -1},
+		{"v0.9.4+3", "v0.9.4+4", -1},
+		{"v0.9.4-alpha.1", "v0.9.4+1", -1},
+		{"v0.9.4-alpha.1+6", "v0.9.4+6", -1},
+		{"v0.9.4-alpha.1", "v0.9.4-alpha.1+6", -1},
 		// The revision is a fourth release part, absent = 0; other build identifiers count not.
 		{"v1.2.3", "v1.2.3+0", 0},
 		{"v1.2.3+2", "v1.2.3+10", -1},

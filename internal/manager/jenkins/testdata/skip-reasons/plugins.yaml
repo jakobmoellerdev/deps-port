@@ -1,0 +1,27 @@
+# Input for jenkins-plugin-cli --plugin-file
+plugins:
+  - artifactId: matrix-auth
+    source:
+      version: "3.2.2"
+  - artifactId: role-strategy
+    source:
+      version: latest
+  - artifactId: ssh-agent
+    source:
+      version: 1.20   # unquoted, so YAML reads the number 1.2
+  - artifactId: timestamper
+    source:
+      version: experimental
+  - artifactId: ws-cleanup
+  - artifactId: build-timeout
+    renovate:
+      ignore: true
+    source:
+      version: '1.32'
+  - artifactId: github-checks
+    source:
+      url: https://updates.example.com/download/plugins/github-checks/554.vb_ee03a_000f65/github-checks.hpi
+  - artifactId: pipeline-model-definition
+    groupId: org.jenkinsci.plugins
+    source:
+      version: 2.2198.v41dd8ef6dd56-rc5432.0123456789ab

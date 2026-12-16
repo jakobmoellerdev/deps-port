@@ -2,8 +2,9 @@ package versioning
 
 import "testing"
 
-// TestParseIvyRevision follows Renovate's ivy versioning tests (parseDynamicRevision, isValid,
-// matches).
+// TestParseIvyRevision: the revision forms of Ivy's dependency documentation
+// (https://ant.apache.org/ivy/history/latest-milestone/ivyfile/dependency.html): latest.*,
+// sub-revisions and ranges with either bracket style.
 func TestParseIvyRevision(t *testing.T) {
 	for _, tc := range []struct {
 		in     string
@@ -20,19 +21,19 @@ func TestParseIvyRevision(t *testing.T) {
 		{in: "[1.0,2.0]", kind: IvyRange, anchor: "1.0", admit: []string{"1.0", "2.0"}, deny: []string{"2.0.1"}},
 		{in: "[1.0,2.0[", kind: IvyRange, anchor: "1.0", admit: []string{"1.0", "1.9"}, deny: []string{"2.0"}},
 		{in: "]1.0,2.0]", kind: IvyRange, anchor: "1.0", admit: []string{"1.0.1", "2.0"}, deny: []string{"1.0"}},
-		{in: "]0,1[", kind: IvyRange, anchor: "0", admit: []string{"0.5"}, deny: []string{"0", "1"}},
+		{in: "]0,3[", kind: IvyRange, anchor: "0", admit: []string{"1.5"}, deny: []string{"0", "3"}},
 		{in: "[1.0,)", kind: IvyRange, anchor: "1.0", admit: []string{"99"}, deny: []string{"0.9"}},
 		{in: "]1.0,)", kind: IvyRange, anchor: "1.0", admit: []string{"1.1"}, deny: []string{"1.0"}},
 		{in: "(,2.0]", kind: IvyRange, anchor: "2.0", admit: []string{"2.0"}, deny: []string{"2.1"}},
 		{in: "(,2.0[", kind: IvyRange, anchor: "2.0", admit: []string{"1.9"}, deny: []string{"2.0", "not a version"}},
-		{in: "(0,2)", kind: IvyRange, anchor: "0", admit: []string{"1"}, deny: []string{"0", "2"}},
+		{in: "(0,4)", kind: IvyRange, anchor: "0", admit: []string{"3"}, deny: []string{"0", "4"}},
 		{in: "[1.0]", kind: IvyRange, anchor: "1.0", admit: []string{"1.0"}, deny: []string{"1.1"}},
 		{in: ""},
 		{in: ".+"},
 		{in: "1.0+"},
 		{in: "+"},
-		{in: "[0,1),(1,)"},
-		{in: "[0,1),(1,2]"},
+		{in: "[0,3),(3,)"},
+		{in: "[0,3),(3,4]"},
 		{in: "1.0"},
 		{in: "]1.0"},
 	} {
@@ -70,7 +71,7 @@ func TestIvyExtend(t *testing.T) {
 		{"[1.0,2.0)", "2.5.1", "[1.0,2.6)"},
 		{"[1.0,2.0[", "2.5.1", "[1.0,2.6["},
 		{"]1.0,2.0[", "2.5.1", "]1.0,2.6["},
-		{"[1,2[", "4.3.2", "[4,5["},
+		{"[3,4[", "6.1.8", "[6,7["},
 		{"]1.0,2.0]", "2.1", "]1.0,2.1]"},
 		{"(,1.0[", "1.0", "(,1.1["},
 		{"[1.0]", "1.1", "[1.1]"},

@@ -212,8 +212,8 @@ var (
 	gradleTool = tool{datasource: dsGradle, name: "gradle"}
 	// Elixir builds are bob's (`1.17.3`, `1.17.3-otp-27`); an update keeps the OTP release.
 	elixirTool = tool{datasource: dsHexBob, name: "elixir", versioning: hexpmbob.ElixirVersioning}
-	// Erlang/OTP releases are the OTP-<version> tags asdf and mise build from (Renovate's
-	// github-tags erlang/otp), of two to four parts (27.1, 27.1.2, 26.2.5.4): loose versioning.
+	// Erlang/OTP versions are the OTP-<version> tags of erlang/otp, the sources asdf-erlang and
+	// mise build from; they have two to four parts (27.1, 27.1.2, 26.2.5.4): loose versioning.
 	erlangTool = tool{datasource: dsGitTags, name: "erlang/otp", source: "https://github.com/erlang/otp", extract: `^OTP-(?<version>\d.*)$`, versioning: "loose"}
 	// javaTool's name is java-jdk or java-jre by the version's vendor prefix (javaName).
 	javaTool = tool{datasource: dsJava, name: javaJDK}
@@ -230,8 +230,8 @@ func prefixedTool(repo, extract string) tool {
 	return t
 }
 
-// tagsTool is a tool versioned by the git tags of a github.com repository without releases
-// (Renovate's github-tags); extract, when set, strips a tag prefix.
+// tagsTool is a tool versioned by the git tags of a github.com repository (git-tags, Renovate's
+// github-tags datasource); extract, when set, strips a tag prefix.
 func tagsTool(repo, extract string) tool {
 	return tool{datasource: dsGitTags, name: repo, source: "https://github.com/" + repo, extract: extract}
 }
@@ -240,45 +240,60 @@ func npmTool(pkg string) tool { return tool{datasource: dsNpm, name: pkg} }
 
 func pypiTool(pkg string) tool { return tool{datasource: dsPypi, name: pkg} }
 
-// tools maps asdf plugin and mise tool names to their dep, after Renovate's asdf and mise
-// tool tables. github-releases tags are the version with or without a leading "v" (the
-// datasource's tag match) unless the tool sets extract.
+// tools maps asdf plugin and mise tool names to their dep. The upstream of each tool is the
+// project the version manager installs it from: the backend of mise's registry
+// (https://github.com/jdx/mise/tree/main/registry, the `aqua:`, `github:` or `ubi:` repository,
+// at 91473b73, 2026-12-16) and the plugin named by the asdf plugin index
+// (https://github.com/asdf-vm/asdf-plugins/tree/master/plugins, at 5ae60413, 2026-11-30); a
+// repository GitHub redirects is named by its current name. Some names (detekt, kubetail) are
+// asdf plugins outside the index, mapped from the plugin's own download URL.
 var tools = map[string]tool{
-	"node":                 nodeTool,
-	"nodejs":               nodeTool,
-	"go":                   goTool,
-	"golang":               goTool,
-	"npm":                  npmTool("npm"),
-	"pnpm":                 npmTool("pnpm"),
-	"yarn":                 npmTool("@yarnpkg/cli"),
-	"maven":                mavenTool,
-	"gradle":               gradleTool,
-	"ruby":                 rubyTool,
-	"python":               pythonTool,
-	"poetry":               pypiTool("poetry"),
-	"dart":                 {datasource: dsDart, name: "dart"},
-	"flutter":              {datasource: dsFlutter, name: "flutter"},
-	"dotnet":               {datasource: dsDotnet, name: "dotnet-sdk"},
-	"dotnet-core":          {datasource: dsDotnet, name: "dotnet-sdk"},
-	"rust":                 {datasource: dsRust, name: "rust"},
-	"elixir":               elixirTool,
-	"erlang":               erlangTool,
-	"java":                 javaTool,
+	// Runtimes and package managers with a datasource of their own, and tools the version
+	// managers install from npm or PyPI.
+	"node":        nodeTool,
+	"nodejs":      nodeTool,
+	"go":          goTool,
+	"golang":      goTool,
+	"npm":         npmTool("npm"),
+	"pnpm":        npmTool("pnpm"),
+	"yarn":        npmTool("@yarnpkg/cli"),
+	"maven":       mavenTool,
+	"gradle":      gradleTool,
+	"ruby":        rubyTool,
+	"python":      pythonTool,
+	"poetry":      pypiTool("poetry"),
+	"dart":        {datasource: dsDart, name: "dart"},
+	"flutter":     {datasource: dsFlutter, name: "flutter"},
+	"dotnet":      {datasource: dsDotnet, name: "dotnet-sdk"},
+	"dotnet-core": {datasource: dsDotnet, name: "dotnet-sdk"},
+	"rust":        {datasource: dsRust, name: "rust"},
+	"elixir":      elixirTool,
+	"erlang":      erlangTool,
+	"java":        javaTool,
+	"vercel":      npmTool("vercel"),
+
+	// Tools whose repository publishes a GitHub release for its versions, tagged as the version
+	// with or without a leading "v" (the datasource's tag match).
 	"act":                  githubTool("nektos/act"),
 	"actionlint":           githubTool("rhysd/actionlint"),
 	"age":                  githubTool("FiloSottile/age"),
 	"argocd":               githubTool("argoproj/argo-cd"),
 	"asdf-plugin-manager":  githubTool("asdf-community/asdf-plugin-manager"),
+	"ast-grep":             githubTool("ast-grep/ast-grep"),
 	"astro":                githubTool("astronomer/astro-cli"),
 	"atmos":                githubTool("cloudposse/atmos"),
-	"aws-vault":            githubTool("99designs/aws-vault"),
+	"aws-vault":            githubTool("ByteNess/aws-vault"), // the maintained fork karancode/asdf-aws-vault and mise install
+	"bats":                 githubTool("bats-core/bats-core"),
 	"buf":                  githubTool("bufbuild/buf"),
 	"caddy":                githubTool("caddyserver/caddy"),
 	"cargo-make":           githubTool("sagiegurari/cargo-make"),
 	"ccache":               githubTool("ccache/ccache"),
+	"changie":              githubTool("miniscruff/changie"),
 	"clusterctl":           githubTool("kubernetes-sigs/cluster-api"),
+	"cmake":                githubTool("Kitware/CMake"),
 	"committed":            githubTool("crate-ci/committed"),
 	"conan":                githubTool("conan-io/conan"),
+	"concourse":            githubTool("concourse/concourse"),
 	"conftest":             githubTool("open-policy-agent/conftest"),
 	"consul":               githubTool("hashicorp/consul"),
 	"cookiecutter":         githubTool("cookiecutter/cookiecutter"),
@@ -288,6 +303,7 @@ var tools = map[string]tool{
 	"deno":                 githubTool("denoland/deno"),
 	"detekt":               githubTool("detekt/detekt"),
 	"direnv":               githubTool("direnv/direnv"),
+	"doctl":                githubTool("digitalocean/doctl"),
 	"dotenv-linter":        githubTool("dotenv-linter/dotenv-linter"),
 	"dprint":               githubTool("dprint/dprint"),
 	"ecspresso":            githubTool("kayac/ecspresso"),
@@ -296,13 +312,16 @@ var tools = map[string]tool{
 	"flux":                 githubTool("fluxcd/flux2"),
 	"flux2":                githubTool("fluxcd/flux2"),
 	"gh":                   githubTool("cli/cli"),
-	"github-cli":           githubTool("cli/cli"),
 	"ginkgo":               githubTool("onsi/ginkgo"),
+	"git-cliff":            githubTool("orhun/git-cliff"),
+	"github-cli":           githubTool("cli/cli"),
 	"gitleaks":             githubTool("gitleaks/gitleaks"),
+	"gofumpt":              githubTool("mvdan/gofumpt"),
 	"golangci-lint":        githubTool("golangci/golangci-lint"),
 	"gomplate":             githubTool("hairyhenderson/gomplate"),
 	"goreleaser":           githubTool("goreleaser/goreleaser"),
 	"gotestsum":            githubTool("gotestyourself/gotestsum"),
+	"grype":                githubTool("anchore/grype"),
 	"hadolint":             githubTool("hadolint/hadolint"),
 	"helm":                 githubTool("helm/helm"),
 	"helm-docs":            githubTool("norwoodj/helm-docs"),
@@ -310,25 +329,31 @@ var tools = map[string]tool{
 	"hivemind":             githubTool("DarthSim/hivemind"),
 	"hk":                   githubTool("jdx/hk"),
 	"istioctl":             githubTool("istio/istio"),
+	"jj":                   githubTool("jj-vcs/jj"),
 	"julia":                githubTool("JuliaLang/julia"),
 	"just":                 githubTool("casey/just"),
 	"k3d":                  githubTool("k3d-io/k3d"),
 	"k3s":                  githubTool("k3s-io/k3s"),
 	"k9s":                  githubTool("derailed/k9s"),
+	"kapp":                 githubTool("carvel-dev/kapp"),
 	"kind":                 githubTool("kubernetes-sigs/kind"),
 	"ko":                   githubTool("ko-build/ko"),
 	"kotlin":               githubTool("JetBrains/kotlin"),
-	"ktlint":               githubTool("pinterest/ktlint"),
+	"ktlint":               githubTool("ktlint/ktlint"),
+	"kubebuilder":          githubTool("kubernetes-sigs/kubebuilder"),
 	"kubeconform":          githubTool("yannh/kubeconform"),
 	"kubectl":              githubTool("kubernetes/kubernetes"),
 	"kubectx":              githubTool("ahmetb/kubectx"),
 	"kubens":               githubTool("ahmetb/kubectx"),
 	"kubetail":             githubTool("johanhaleby/kubetail"),
+	"lazygit":              githubTool("jesseduffield/lazygit"),
 	"lefthook":             githubTool("evilmartians/lefthook"),
-	"localstack":           githubTool("localstack/localstack"),
+	"localstack":           githubTool("localstack/localstack-cli"), // localstack/localstack is archived; the CLI releases continue here
 	"lua":                  githubTool("lua/lua"),
 	"minikube":             githubTool("kubernetes/minikube"),
 	"mockery":              githubTool("vektra/mockery"),
+	"mold":                 githubTool("rui314/mold"),
+	"ninja":                githubTool("ninja-build/ninja"),
 	"ocaml":                githubTool("ocaml/ocaml"),
 	"oci":                  githubTool("oracle/oci-cli"),
 	"opa":                  githubTool("open-policy-agent/opa"),
@@ -339,12 +364,14 @@ var tools = map[string]tool{
 	"pkl":                  githubTool("apple/pkl"),
 	"prettier":             githubTool("prettier/prettier"),
 	"protoc":               githubTool("protocolbuffers/protobuf"),
+	"protoc-gen-go":        githubTool("protocolbuffers/protobuf-go"),
 	"pulumi":               githubTool("pulumi/pulumi"),
 	"redis":                githubTool("redis/redis"),
 	"ripgrep":              githubTool("BurntSushi/ripgrep"),
 	"ruff":                 githubTool("astral-sh/ruff"),
 	"rumdl":                githubTool("rvben/rumdl"),
 	"sbt":                  githubTool("sbt/sbt"),
+	"sccache":              githubTool("mozilla/sccache"),
 	"shellcheck":           githubTool("koalaman/shellcheck"),
 	"shfmt":                githubTool("mvdan/sh"),
 	"skaffold":             githubTool("GoogleContainerTools/skaffold"),
@@ -355,76 +382,39 @@ var tools = map[string]tool{
 	"stripe":               githubTool("stripe/stripe-cli"),
 	"swiftformat":          githubTool("nicklockwood/SwiftFormat"),
 	"swiftlint":            githubTool("realm/SwiftLint"),
+	"syft":                 githubTool("anchore/syft"),
+	"talhelper":            githubTool("budimanjojo/talhelper"),
 	"taplo":                githubTool("tamasfe/taplo"),
-	"tart":                 githubTool("cirruslabs/tart"),
+	"tart":                 githubTool("openai/tart"),
 	"task":                 githubTool("go-task/task"),
 	"terraform":            githubTool("hashicorp/terraform"),
 	"terraform-ls":         githubTool("hashicorp/terraform-ls"),
+	"terraform-lsp":        githubTool("juliosueiras/terraform-lsp"),
 	"terraformer":          githubTool("GoogleCloudPlatform/terraformer"),
 	"terragrunt":           githubTool("gruntwork-io/terragrunt"),
 	"terramate":            githubTool("terramate-io/terramate"),
 	"tflint":               githubTool("terraform-linters/tflint"),
+	"tfupdate":             githubTool("minamijoyo/tfupdate"),
 	"tilt":                 githubTool("tilt-dev/tilt"),
 	"trivy":                githubTool("aquasecurity/trivy"),
 	"tusd":                 githubTool("tus/tusd"),
 	"typos":                githubTool("crate-ci/typos"),
 	"usage":                githubTool("jdx/usage"),
 	"uv":                   githubTool("astral-sh/uv"),
+	"vale":                 githubTool("vale-cli/vale"),
 	"vault":                githubTool("hashicorp/vault"),
+	"vendir":               githubTool("carvel-dev/vendir"),
+	"watchexec":            githubTool("watchexec/watchexec"),
 	"yamlfmt":              githubTool("google/yamlfmt"),
 	"yq":                   githubTool("mikefarah/yq"),
-	// Not in Renovate's tables; the most frequent `unsupported tool` hits of real mise and
-	// asdf configs (coder/coder, BoundaryML/baml, pulumi/pulumi, cloudfoundry, hashicorp).
-	"ast-grep":                 githubTool("ast-grep/ast-grep"),
-	"bats":                     githubTool("bats-core/bats-core"),
-	"changie":                  githubTool("miniscruff/changie"),
-	"cmake":                    githubTool("Kitware/CMake"),
-	"concourse":                githubTool("concourse/concourse"),
-	"doctl":                    githubTool("digitalocean/doctl"),
-	"git-cliff":                githubTool("orhun/git-cliff"),
-	"gofumpt":                  githubTool("mvdan/gofumpt"),
-	"grype":                    githubTool("anchore/grype"),
-	"jj":                       githubTool("jj-vcs/jj"),
-	"kapp":                     githubTool("carvel-dev/kapp"),
-	"lazygit":                  githubTool("jesseduffield/lazygit"),
-	"mold":                     githubTool("rui314/mold"),
-	"ninja":                    githubTool("ninja-build/ninja"),
-	"protoc-gen-go":            githubTool("protocolbuffers/protobuf-go"),
-	"sccache":                  githubTool("mozilla/sccache"),
-	"syft":                     githubTool("anchore/syft"),
-	"terraform-lsp":            githubTool("juliosueiras/terraform-lsp"),
-	"tfupdate":                 githubTool("minamijoyo/tfupdate"),
-	"vale":                     githubTool("errata-ai/vale"),
-	"vendir":                   githubTool("carvel-dev/vendir"),
-	"vercel":                   npmTool("vercel"),
-	"watchexec":                githubTool("watchexec/watchexec"),
-	"ytt":                      githubTool("carvel-dev/ytt"),
-	"zizmor":                   githubTool("zizmorcore/zizmor"),
-	"adr-tools":                tagsTool("npryce/adr-tools", ""),
-	"aws-cli":                  tagsTool("aws/aws-cli", ""),
-	"awscli":                   tagsTool("aws/aws-cli", ""),
-	"checkov":                  tagsTool("bridgecrewio/checkov", ""),
-	"clojure":                  tagsTool("clojure/brew-install", ""),
-	"container-structure-test": tagsTool("GoogleContainerTools/container-structure-test", ""),
-	"gleam":                    tagsTool("gleam-lang/gleam", ""),
-	"idris":                    tagsTool("idris-lang/Idris-dev", ""),
-	"kafka":                    tagsTool("apache/kafka", ""),
-	"kubebuilder":              tagsTool("kubernetes-sigs/kubebuilder", ""),
-	"markdownlint-cli2":        tagsTool("DavidAnson/markdownlint-cli2", ""),
-	"nim":                      tagsTool("nim-lang/Nim", ""),
-	"perl":                     tagsTool("Perl/perl5", ""),
-	"pre-commit":               tagsTool("pre-commit/pre-commit", ""),
-	"rebar":                    tagsTool("erlang/rebar3", ""),
-	"scala":                    tagsTool("scala/scala", ""),
-	"talhelper":                tagsTool("budimanjojo/talhelper", ""),
-	"talosctl":                 tagsTool("siderolabs/talos", ""),
-	"terraform-docs":           tagsTool("terraform-docs/terraform-docs", ""),
-	"tfsec":                    tagsTool("aquasecurity/tfsec", ""),
-	"tuist":                    tagsTool("tuist/tuist", ""),
-	"yamllint":                 tagsTool("adrienverge/yamllint", ""),
-	"zig":                      tagsTool("ziglang/zig", ""),
-	// Tags `bun-v1.2.3`, `jq-1.7.1`, `kustomize/v5.4.3` (the repository also tags `api/…`,
-	// `kyaml/…`), …; files write the bare version.
+	"ytt":                  githubTool("carvel-dev/ytt"),
+	"zizmor":               githubTool("zizmorcore/zizmor"),
+
+	// GitHub releases whose tags carry a prefix (checked against each repository's releases on
+	// 2026-12-16): `azure-cli-2.94.1`, `bun-v1.4.5`, `llvmorg-23.1.8`, `jq-1.8.2`,
+	// `kustomize/v5.8.3` (beside the repository's `api/`, `kyaml/` and `cmd/config/` modules),
+	// `lychee-v0.24.2` (beside `lychee-lib-v…`), `cli-2.14.0`, `mimir-3.2.7`,
+	// `swift-6.4.4-RELEASE`. Files write the bare version.
 	"azure-cli":    prefixedTool("Azure/azure-cli", `^azure-cli-(?<version>\d.*)$`),
 	"bun":          prefixedTool("oven-sh/bun", `^bun-v(?<version>\d.*)$`),
 	"clang-format": prefixedTool("llvm/llvm-project", `^llvmorg-(?<version>\d.*)$`),
@@ -434,8 +424,34 @@ var tools = map[string]tool{
 	"maestro":      prefixedTool("mobile-dev-inc/maestro", `^cli-(?<version>\d.*)$`),
 	"mimirtool":    prefixedTool("grafana/mimir", `^mimir-(?<version>\d.*)$`),
 	"swift":        prefixedTool("swiftlang/swift", `^swift-(?<version>\d.*)-RELEASE$`),
-	"php":          tagsTool("php/php-src", `^php-(?<version>\d.*)$`),
-	"sqlite":       tagsTool("sqlite/sqlite", `^version-(?<version>\d.*)$`),
+
+	// Versions published as git tags without a GitHub release for each: the repository has no
+	// releases (aws-cli, kafka, markdownlint-cli2, Nim, perl5, sqlite) or releases for only
+	// part of its version tags (checked on 2026-12-16). php-src tags `php-8.6.0` and sqlite
+	// `version-3.55.0`.
+	"adr-tools":                tagsTool("npryce/adr-tools", ""),
+	"aws-cli":                  tagsTool("aws/aws-cli", ""),
+	"awscli":                   tagsTool("aws/aws-cli", ""),
+	"checkov":                  tagsTool("bridgecrewio/checkov", ""),
+	"clojure":                  tagsTool("clojure/brew-install", ""),
+	"container-structure-test": tagsTool("GoogleContainerTools/container-structure-test", ""),
+	"gleam":                    tagsTool("gleam-lang/gleam", ""),
+	"idris":                    tagsTool("idris-lang/Idris-dev", ""),
+	"kafka":                    tagsTool("apache/kafka", ""),
+	"markdownlint-cli2":        tagsTool("DavidAnson/markdownlint-cli2", ""),
+	"nim":                      tagsTool("nim-lang/Nim", ""),
+	"perl":                     tagsTool("Perl/perl5", ""),
+	"php":                      tagsTool("php/php-src", `^php-(?<version>\d.*)$`),
+	"pre-commit":               tagsTool("pre-commit/pre-commit", ""),
+	"rebar":                    tagsTool("erlang/rebar3", ""),
+	"scala":                    tagsTool("scala/scala", ""),
+	"sqlite":                   tagsTool("sqlite/sqlite", `^version-(?<version>\d.*)$`),
+	"talosctl":                 tagsTool("siderolabs/talos", ""),
+	"terraform-docs":           tagsTool("terraform-docs/terraform-docs", ""),
+	"tfsec":                    tagsTool("aquasecurity/tfsec", ""),
+	"tuist":                    tagsTool("tuist/tuist", ""),
+	"yamllint":                 tagsTool("adrienverge/yamllint", ""),
+	"zig":                      tagsTool("ziglang/zig", ""),
 }
 
 // lookup returns the dep of tool name; an unknown name is kept as the dep name and skipped.
@@ -512,8 +528,8 @@ const (
 )
 
 // javaTemurin are the vendor prefixes of asdf-java and mise java versions whose builds are
-// Eclipse Temurin's (Adoptium, the java-version datasource), the JRE ones first, as in
-// Renovate's asdf and mise tables.
+// Eclipse Temurin's (Adoptium, the java-version datasource). The JRE prefixes come first:
+// `temurin-` is a prefix of `temurin-jre-`.
 var javaTemurin = []string{"temurin-jre-", "adoptopenjdk-jre-", "temurin-", "adoptopenjdk-"}
 
 // javaName returns the java-version dep name of java version raw: java-jre for a JRE vendor

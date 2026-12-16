@@ -15,22 +15,22 @@ func jsonataEntry(format, query string) config.Custom {
 	return config.Custom{Files: []string{"f"}, FileFormat: format, JSONata: query}
 }
 
-// Renovate's documented package.json manager (lib/modules/manager/custom/jsonata/readme.md):
-// one entry per matchString, as deps translates it. Equal versions in several places get their
-// own spans, and $substring cuts the version out of packageManager.
+// A package.json read by three queries: an $each over one map, a $keys path with $lookup over
+// another, and a $substring that cuts the version out of packageManager. Equal versions in
+// several places get their own spans.
 func TestJSONataPackageJSON(t *testing.T) {
 	src := `{
-  "name": "renovate",
+  "name": "acme-dashboard",
   // comments and trailing commas are JSONC
-  "packageManager": "pnpm@10.18.3",
+  "packageManager": "yarn@4.9.2",
   "dependencies": {
-    "@aws-sdk/client-s3": "3.913.0",
-    "@aws-sdk/client-ec2": "3.913.0",
-    "semver": "7.7.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "3.25.67",
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "semver-stable": "7.7.3"
+    "vite": "7.0.4",
+    "zod-mock": "3.25.67"
   }
 }
 `
@@ -39,31 +39,30 @@ func TestJSONataPackageJSON(t *testing.T) {
 		c.Datasource = "npm"
 		return extract(t, one(t, c), src)
 	}
-	check(t, src, deps(`$each(dependencies, function($v, $k) { {"depName": $k, "currentValue": $v, "depType": "dependencies"} })`), DepTypeJSONata, []want{
-		{6, "npm", "@aws-sdk/client-s3", "", "semver", "3.913.0", "", ""},
-		{7, "npm", "@aws-sdk/client-ec2", "", "semver", "3.913.0", "", ""},
-		{8, "npm", "semver", "", "semver", "7.7.3", "", ""},
+	check(t, src, deps(`$each(dependencies, function($ver, $pkg) { {"currentValue": $ver, "depName": $pkg, "depType": "runtime"} })`), DepTypeJSONata, []want{
+		{6, "npm", "react", "", "semver", "19.1.0", "", ""},
+		{7, "npm", "react-dom", "", "semver", "19.1.0", "", ""},
+		{8, "npm", "zod", "", "semver", "3.25.67", "", ""},
 	})
-	check(t, src, deps(`$each(devDependencies, function($v, $k) { {"depName": $k, "currentValue": $v} })`), DepTypeJSONata, []want{
-		{11, "npm", "typescript", "", "semver", "5.9.3", "", ""},
-		{12, "npm", "semver-stable", "", "semver", "7.7.3", "", ""},
+	check(t, src, deps(`$keys(devDependencies).{"depName": $, "currentValue": $lookup($$.devDependencies, $)}`), DepTypeJSONata, []want{
+		{11, "npm", "vite", "", "semver", "7.0.4", "", ""},
+		{12, "npm", "zod-mock", "", "semver", "3.25.67", "", ""},
 	})
-	check(t, src, deps(`{ "depName": "pnpm", "currentValue": $substring(packageManager, 5) }`), DepTypeJSONata, []want{
-		{4, "npm", "pnpm", "", "semver", "10.18.3", "", ""},
+	check(t, src, deps(`{ "currentValue": $substring(packageManager, 5), "depName": "yarn" }`), DepTypeJSONata, []want{
+		{4, "npm", "yarn", "", "semver", "4.9.2", "", ""},
 	})
 }
 
-// Renovate's documented YAML example: a stream is the list of its documents, so a path maps
-// over all of them.
+// A YAML stream is the list of its documents, so a path maps over all of them.
 func TestJSONataYAMLDocuments(t *testing.T) {
-	src := "packages:\n  - version: 1.2.3\n    package: foo\n---\npackages:\n  - version: 1.2.5\n    package: bar\n---\n# empty\n"
-	c := jsonataEntry("yaml", `packages.{ "depName": package, "currentValue": version }`)
+	src := "tools:\n  - tag: 4.17.21\n    id: lodash\n---\ntools:\n  - tag: 1.7.9\n    id: axios\n---\n# empty\n"
+	c := jsonataEntry("yaml", `tools.{ "depName": id, "currentValue": tag }`)
 	c.Datasource = "npm"
 	check(t, src, extract(t, one(t, c), src), DepTypeJSONata, []want{
-		{2, "npm", "foo", "", "semver", "1.2.3", "", ""},
-		{6, "npm", "bar", "", "semver", "1.2.5", "", ""},
+		{2, "npm", "lodash", "", "semver", "4.17.21", "", ""},
+		{6, "npm", "axios", "", "semver", "1.7.9", "", ""},
 	})
-	if got := extract(t, one(t, jsonataEntry("yaml", `packages`)), ""); got != nil {
+	if got := extract(t, one(t, jsonataEntry("yaml", `tools`)), ""); got != nil {
 		t.Errorf("empty file: %+v", got)
 	}
 }
@@ -98,14 +97,14 @@ func TestJSONataYAMLComputedFields(t *testing.T) {
 	}
 }
 
-// Renovate's documented TOML example and a mise.toml [tools] table.
+// An array of TOML tables and a mise.toml [tools] table.
 func TestJSONataTOML(t *testing.T) {
-	src := "[[packages]]\nversion = \"1.2.3\"\npackage = \"foo\"\n\n[[packages]]\nversion = '1.2.2'\npackage = \"bar\"\n"
-	c := jsonataEntry("toml", `packages.{ "depName": package, "currentValue": version }`)
+	src := "[[plugins]]\nrelease = \"0.8.1\"\nname = \"fmt\"\n\n[[plugins]]\nrelease = '0.7.4'\nname = \"lint\"\n"
+	c := jsonataEntry("toml", `plugins.{ "depName": name, "currentValue": release }`)
 	c.Datasource = "npm"
 	check(t, src, extract(t, one(t, c), src), DepTypeJSONata, []want{
-		{2, "npm", "foo", "", "semver", "1.2.3", "", ""},
-		{6, "npm", "bar", "", "semver", "1.2.2", "", ""},
+		{2, "npm", "fmt", "", "semver", "0.8.1", "", ""},
+		{6, "npm", "lint", "", "semver", "0.7.4", "", ""},
 	})
 
 	src = "min_version = \"2024.1.0\"\n[tools]\ngo = \"1.25.3\"\nnode = \"22.21.0\"\n[settings]\njobs = 4\nexperimental = true\nratio = 1.5\nsince = 1979-05-27\n"
@@ -141,20 +140,20 @@ func TestJSONataTOMLMarkerBreaksParse(t *testing.T) {
 	}
 }
 
-// Renovate's documented "name and version in one string" shape: the marker after each
-// occurrence survives $split.
+// Name and version in one string: the marker after each occurrence survives $split, and a
+// version that ends another (5.4.1 in 15.4.1) keeps its own span.
 func TestJSONataSplit(t *testing.T) {
-	src := `{"packages": ["foo@1.2.3", "bar@1.2.3", "baz@11.2.3"]}`
-	q := `packages.($split($, "@") ~> function($p) { {"depName": $p[0], "currentValue": $p[1]} })`
+	src := `{"addons": ["chalk@5.4.1", "ora@5.4.1", "execa@15.4.1"]}`
+	q := `addons.($split($, "@") ~> function($p) { {"depName": $p[0], "currentValue": $p[1]} })`
 	c := jsonataEntry("json", q)
 	c.Datasource = "npm"
 	check(t, src, extract(t, one(t, c), src), DepTypeJSONata, []want{
-		{1, "npm", "foo", "", "semver", "1.2.3", "", ""},
-		{1, "npm", "bar", "", "semver", "1.2.3", "", ""},
-		{1, "npm", "baz", "", "semver", "11.2.3", "", ""},
+		{1, "npm", "chalk", "", "semver", "5.4.1", "", ""},
+		{1, "npm", "ora", "", "semver", "5.4.1", "", ""},
+		{1, "npm", "execa", "", "semver", "15.4.1", "", ""},
 	})
 	deps := extract(t, one(t, c), src)
-	if deps[0].RefSpan.Start != strings.Index(src, "1.2.3") || deps[1].RefSpan.Start != strings.LastIndex(src, "@1.2.3")+1 {
+	if deps[0].RefSpan.Start != strings.Index(src, "5.4.1") || deps[1].RefSpan.Start != strings.LastIndex(src, "@5.4.1")+1 {
 		t.Errorf("spans %+v %+v", deps[0].RefSpan, deps[1].RefSpan)
 	}
 }

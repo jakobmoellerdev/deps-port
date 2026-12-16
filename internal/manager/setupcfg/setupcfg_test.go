@@ -50,60 +50,49 @@ func check(t *testing.T, deps []dep.Dep, wants []want) {
 	}
 }
 
-// TestExtractRenovateFixture uses Renovate's setup-cfg fixture
-// (lib/modules/manager/setup-cfg/__fixtures__/setup-cfg-1.txt): the same deps;
-// the unconstrained ones Renovate reports without version are skipped.
-func TestExtractRenovateFixture(t *testing.T) {
-	_, deps := extract(t, "testdata/renovate-setup-cfg-1.cfg")
+// TestExtractOptionsAndExtras reads a setup.cfg with one-line, `;`-separated and continued
+// values, markers, comments, `%(name)s` interpolations, repeated keys and a second
+// `[options]` section indented with tabs.
+func TestExtractOptionsAndExtras(t *testing.T) {
+	_, deps := extract(t, "testdata/options-and-extras.cfg")
 	u := pyreq.SkipUnconstrained
 	check(t, deps, []want{
-		{7, DepTypeInstall, "coloredlogs", "14.0", ""},
-		{8, DepTypeInstall, "first", "1.0", ""},
-		{8, DepTypeInstall, "second", "2.2", ""},
-		{8, DepTypeInstall, "third", "3.0", ""},
-		{10, DepTypeInstall, "quux", "5.5.5", ""},
-		{11, DepTypeInstall, "python-dateutil", "2.1", ""},
-		{12, DepTypeInstall, "foo", "1.1.1", ""},
-		{13, DepTypeInstall, "baz", ">=3.3.3.", pyreq.SkipRange},
-		{14, DepTypeInstall, "docopt", "0.4", ""},
-		{15, DepTypeInstall, "fs", "2.1", ""},
-		{16, DepTypeInstall, "nmspc.pkg", "1.0", ""},
-		{18, DepTypeInstall, "requests", "2.18", ""},
-		{19, DepTypeInstall, "compact", "1.2.3", ""},
-		{21, DepTypeInstall, "responses", "2.27.0", ""},
-		{24, DepTypeSetup, "six", "1.4", ""},
-		{25, DepTypeSetup, "tqdm", "4.19", ""},
-		{26, DepTypeSetup, "tenacity", "6.0", ""},
-		{28, DepTypeTest, "typing", "3.6", ""},
-		{29, DepTypeTest, "verboselogs", "1.7", ""},
-		{30, DepTypeTest, "instalooter", "", u},
-		{36, DepTypeExtra, "piexif", "", u},
-		{37, DepTypeExtra, "Pillow", "", u},
-		{42, DepTypeExtra, "bar", "2.2.2", ""},
-		{43, DepTypeExtra, "qux", "4.4.4", ""},
-		{46, DepTypeExtra, "contexter", "0.1", ""},
-		{47, DepTypeExtra, "mock", "2.0", ""},
-		{48, DepTypeExtra, "parameterized", "0.6", ""},
-		{49, DepTypeExtra, "green", "2.12", ""},
-		{53, DepTypeExtra, "coverage", "", u},
-		{54, DepTypeExtra, "codecov", "", u},
-		{55, DepTypeExtra, "codacy-coverage", "", u},
-		{57, DepTypeExtra, "sphinx", "1.7", ""},
-		{59, DepTypeExtra, "sphinx-bootstrap-theme", "0.6", ""},
-		{60, DepTypeExtra, "semantic-version", "2.6", ""},
-		{63, DepTypeExtra, "docutils", "", u},
-		{64, DepTypeExtra, "Pygments", "", u},
-		{72, DepTypeInstall, "aiortc", "0.9", ""},
-		{73, DepTypeInstall, "websockets", "8.1", ""},
-		{74, DepTypeInstall, "aiohttp", "3.6", ""},
-		{75, DepTypeInstall, "pyee", "6.0", ""},
-		{76, DepTypeInstall, "websockets", "8.1", ""},
-		{77, DepTypeInstall, "dataclasses_json", "0.3", ""},
-		{78, DepTypeInstall, "coloredlogs", "10.0", ""},
-		{80, DepTypeInstall, "av", "8.0.0", ""},
+		{10, DepTypeInstall, "markdown-it-py", "2.2", ""},
+		{11, DepTypeInstall, "mdurl", "0.1", ""},
+		{11, DepTypeInstall, "Jinja2", "3.1.2", ""},
+		{11, DepTypeInstall, "weasyprint", "52", ""},
+		{13, DepTypeInstall, "lxml", "4.9.3", ""},
+		{14, DepTypeInstall, "beautifulsoup4", "4.12", ""},
+		{15, DepTypeInstall, "regex", ">=2023.6.3.", pyreq.SkipRange},
+		{16, DepTypeInstall, "pyphen", "0.14", ""},
+		{18, DepTypeInstall, "rich", "13.4", ""},
+		{19, DepTypeInstall, "zc.lockfile", "3.0.post1", ""},
+		{20, DepTypeInstall, "tomli", "2.0.1", ""},
+		{22, DepTypeInstall, "platformdirs", "3.10", ""},
+		{24, DepTypeSetup, "setuptools-scm", "7.1", ""},
+		{25, DepTypeSetup, "wheel", "0.41", ""},
+		{27, DepTypeTest, "exceptiongroup", "1.1", ""},
+		{28, DepTypeTest, "hypothesis", "6.82", ""},
+		{29, DepTypeTest, "pytest-xdist", "", u},
+		{34, DepTypeExtra, "Pygments-Toml", "", u},
+		{35, DepTypeExtra, "pygments-ansi-color", "", u},
+		{39, DepTypeExtra, "watchdog", "3.0", ""},
+		{40, DepTypeExtra, "uvicorn", "0.23.2", ""},
+		{43, DepTypeExtra, "mkdocs", "1.5", ""},
+		{44, DepTypeExtra, "mkdocs-material", "9.2", ""},
+		{45, DepTypeExtra, "mike", "", u},
+		{48, DepTypeExtra, "twine", "4.0.2", ""},
+		{50, DepTypeExtra, "build", "1.0", ""},
+		{51, DepTypeExtra, "check-manifest", "", u},
+		{52, DepTypeExtra, "pyroma", "", u},
+		{57, DepTypeInstall, "httpx", "0.24", ""},
+		{58, DepTypeInstall, "anyio", "3.7", ""},
+		{59, DepTypeInstall, "httpx", "0.24", ""},
+		{60, DepTypeInstall, "cssselect2", "0.7", ""},
+		{62, DepTypeInstall, "fonttools", "4.42.1", ""},
 	})
 	// The last python_requires wins, as setuptools reads the file.
-	if deps[0].PythonConstraint != ">=3.7" {
+	if deps[0].PythonConstraint != ">=3.8" {
 		t.Errorf("python %q", deps[0].PythonConstraint)
 	}
 }

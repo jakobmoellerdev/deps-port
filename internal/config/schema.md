@@ -158,8 +158,8 @@ For cargo the lock is `Cargo.lock` of the workspace root: a lockfile-only update
 **Elixir** requirements of the mix (`mix.exs`) and gleam (`gleam.toml`) managers follow the same strategies, after Renovate's hex versioning; see the [mix](managers.md#mix) and [gleam](managers.md#gleam) managers. The lock is `mix.lock` (an umbrella app's: the umbrella's) or `manifest.toml`: lockfile-only updates and rewritten requirements move exactly that package (`mix deps.update` / `gleam deps update` with the requirement pinned to `== <version>` in a temporary copy).
 
 - `auto`: `update-lockfile` for mix, `widen` for mix requirements with several comparators (`>= 1.0.0 and < 2.0.0`, `~> 1.0 or ~> 2.0`) and for every gleam requirement, as in Renovate.
-- `update-lockfile`, `replace`: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 0.12.0` → `== 0.13.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; upper bounds move past the version at their precision).
-- `widen`: the upper bounds of the last alternative move past the version (`>= 0.44.0 and < 2.0.0` → `>= 0.44.0 and < 3.0.0`, `<= 0.38.0` → `<= 0.39.0`), else the replaced last alternative is appended (`~> 1.7` → `~> 1.7 or ~> 2.1`).
+- `update-lockfile`, `replace`: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 2.3.1` → `== 2.4.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; upper bounds move past the version at their precision).
+- `widen`: the upper bounds of the last alternative move past the version (`>= 0.44.0 and < 2.0.0` → `>= 0.44.0 and < 3.0.0`, `<= 4.2.0` → `<= 4.5.1` for 4.5.1), else the replaced last alternative is appended (`~> 1.7` → `~> 1.7 or ~> 2.1`).
 - `bump`, `in-range-only`: the lower bounds of the first alternative admitting the version are raised (`~> 1.7` → `~> 1.9` for 1.9.3, `>= 1.0.0 and < 2.0.0` → `>= 1.4.0 and < 2.0.0`); `bump` of a requirement with several comparators widens instead, as in Renovate.
 - `pin`: the requirement becomes `== <version>`.
 
@@ -335,14 +335,15 @@ A PR whose content changed is always updated. Branches with commits by other aut
 
 ## Config.builtins
 
-Switches for what deps does on its own, without any rule: all three are on unless set to `false`. They are the built-in data and lookups Renovate gets from presets (`config:recommended`'s vulnerability alerts, `group:monorepos`, `replacements:all`).
+Switches for what deps does on its own, without any rule: both are on unless set to `false`. They are the built-in data and lookups Renovate gets from presets (`config:recommended`'s vulnerability alerts, `group:monorepos`).
 
 ```yaml
 builtins:
   security: false      # no OSV lookups, no security updates
   monorepos: false     # no built-in monorepo, ruby and vcpkg groups
-  replacements: false  # no built-in replacements
 ```
+
+`builtins.replacements` is deprecated and has no effect: deps no longer ships a built-in list of moved packages, so it is accepted with a warning. Move a package with a rule that sets [`replacementName`](#rulesreplacementname).
 
 ## Builtins.security
 

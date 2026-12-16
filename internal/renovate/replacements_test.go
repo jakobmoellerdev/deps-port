@@ -4,85 +4,29 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/open-component-model/deps/internal/config"
 )
 
+// TestLoadReplacements: deps has no built-in replacements list, so every replacements:*
+// preset in the chain becomes one note pointing at rules with replacementName (info for
+// replacements:all, which config:recommended pulls in; warn for a named move the file asked
+// for), and no translation writes builtins.replacements or rules for them.
 func TestLoadReplacements(t *testing.T) {
-	nuget, _, _ := strings.Cut(config.ReplacementsSkipped[0], "[") // the nuget preset deps cannot apply
-	const allOff = `  - # replacements:clang-format-to-maintenance-fork (not in replacements:all)
-    managers: [npm]
-    names: [clang-format]
-    updateTypes: [replacement]
-    ignore: true
-  - # replacements:corentinmusard-otel-cicd-action-to-dash0hq (not in replacements:all)
-    managers: [github-actions]
-    names: [corentinmusard/otel-cicd-action]
-    updateTypes: [replacement]
-    ignore: true`
-	allNotes := "info replacements:all: deps' built-in replacements cover it (builtins.replacements: true)" +
-		"|info replacements:all: deps cannot apply " + config.ReplacementsSkipped[0] +
-		"|info replacements:all: replacements:all does not extend clang-format-to-maintenance-fork from deps' built-in list; switched off by a rule" +
-		"|info replacements:all: replacements:all does not extend corentinmusard-otel-cicd-action-to-dash0hq from deps' built-in list; switched off by a rule"
+	const allNote = "info replacements:all: deps ships no built-in replacements list; add rules with replacementName for the moves you need"
+	named := func(preset string) string {
+		return "warn replacements:" + preset + ": deps ships no built-in replacements list; add a rule with replacementName for this move"
+	}
 	tests := []struct {
-		name, src string
-		on        bool
-		rules     string
-		prefix    bool   // rules are only the first translated rules
-		notes     string // the replacement notes, joined by |
+		name, src   string
+		presetRules bool // other presets of src add rules
+		notes       []string
 	}{
+		{name: "no replacements preset", src: `{}`},
+		{name: "replacements:all", src: `{extends: ['replacements:all']}`, notes: []string{allNote}},
+		{name: "config:recommended extends replacements:all", src: `{extends: ['config:recommended']}`, presetRules: true, notes: []string{allNote}},
 		{
-			name:  "no replacements preset switches the built-in list off",
-			src:   `{}`,
-			rules: strings.TrimPrefix(defaultExclusions, "\n"),
-		},
-		{
-			name:  "replacements:all keeps the built-in list",
-			src:   `{extends: ['replacements:all']}`,
-			on:    true,
-			rules: allOff + defaultExclusions,
-			notes: allNotes,
-		},
-		{
-			name:   "config:recommended extends replacements:all",
-			src:    `{extends: ['config:recommended']}`,
-			on:     true,
-			rules:  allOff,
-			prefix: true,
-			notes:  allNotes,
-		},
-		{
-			name: "a preset outside replacements:all with replacements:all is covered",
-			src:  `{extends: ['replacements:all', 'replacements:clang-format-to-maintenance-fork', 'replacements:k8s-registry-move']}`,
-			on:   true,
-			rules: `  - # replacements:corentinmusard-otel-cicd-action-to-dash0hq (not in replacements:all)
-    managers: [github-actions]
-    names: [corentinmusard/otel-cicd-action]
-    updateTypes: [replacement]
-    ignore: true` + defaultExclusions,
-			notes: "info replacements:all: deps' built-in replacements cover it (builtins.replacements: true)" +
-				"|info replacements:all: deps cannot apply " + config.ReplacementsSkipped[0] +
-				"|info replacements:clang-format-to-maintenance-fork: deps' built-in replacements cover it (builtins.replacements: true)" +
-				"|info replacements:k8s-registry-move: deps' built-in replacements cover it (builtins.replacements: true)" +
-				"|info replacements:all: replacements:all does not extend corentinmusard-otel-cicd-action-to-dash0hq from deps' built-in list; switched off by a rule",
-		},
-		{
-			name: "single presets become rules",
-			src:  `{extends: ['replacements:k8s-registry-move', 'replacements:cpx-to-maintenance-fork', 'replacements:` + nuget + `', 'replacements:nope']}`,
-			rules: `  - # replacements:k8s-registry-move
-    managers: [docker, gitlabci, kustomize, terraform, devcontainer, bitbucket-pipelines, woodpecker, crow, droneci, circleci, azure-pipelines, cloudbuild, velaci, buildkite, quadlet, crossplane, tekton]
-    names: [/^k8s\.gcr\.io/.+$/]
-    replacementName: registry.k8s.io/
-    replacementPrefix: k8s.gcr.io/
-  - # replacements:cpx-to-maintenance-fork
-    managers: [npm]
-    names: [cpx]
-    replacementName: cpx2
-    replacementVersion: 2.0.0` + defaultExclusions,
-			notes: "info replacements:k8s-registry-move: translated into rules from deps' built-in replacements" +
-				"|info replacements:cpx-to-maintenance-fork: translated into rules from deps' built-in replacements" +
-				"|warn replacements:" + nuget + ": deps cannot apply " + config.ReplacementsSkipped[0] + "; skipped" +
-				"|warn replacements:nope: not in deps' built-in replacements; skipped",
+			name:  "named presets beside replacements:all, one repeated",
+			src:   `{extends: ['replacements:widget-core-to-scoped', 'replacements:all', 'replacements:quay-mirror-move', 'replacements:widget-core-to-scoped']}`,
+			notes: []string{named("widget-core-to-scoped"), allNote, named("quay-mirror-move")},
 		},
 	}
 	for _, tt := range tests {
@@ -91,15 +35,11 @@ func TestLoadReplacements(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := "\n  replacements: false\n"
-			if tt.on {
-				want = "\n  replacements: true\n"
+			if y := string(res.YAML); strings.Contains(y, "\n  replacements:") || strings.Contains(y, " replacementName:") {
+				t.Errorf("replacement settings in\n%s", y)
 			}
-			if !strings.Contains(string(res.YAML), want) {
-				t.Errorf("want %q in\n%s", want, res.YAML)
-			}
-			if got := section(t, res, "rules"); got != tt.rules && (!tt.prefix || !strings.HasPrefix(got, tt.rules+"\n")) {
-				t.Errorf("rules:\n%s\nwant:\n%s", got, tt.rules)
+			if got := section(t, res, "rules"); !tt.presetRules && got != strings.TrimPrefix(defaultExclusions, "\n") {
+				t.Errorf("rules:\n%s\nwant only the default exclusions", got)
 			}
 			var got []string
 			for _, n := range noteLines(res) {
@@ -107,12 +47,8 @@ func TestLoadReplacements(t *testing.T) {
 					got = append(got, n)
 				}
 			}
-			var wantNotes []string
-			if tt.notes != "" {
-				wantNotes = strings.Split(tt.notes, "|")
-			}
-			if !slices.Equal(got, wantNotes) {
-				t.Errorf("notes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(wantNotes, "\n"))
+			if !slices.Equal(got, tt.notes) {
+				t.Errorf("notes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tt.notes, "\n"))
 			}
 		})
 	}

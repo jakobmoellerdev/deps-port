@@ -16,7 +16,9 @@ const (
 )
 
 // kubernetesWorkloadTypes are the kubernetes provider resources whose container and
-// init_container blocks (at any depth) name images, in documentation order.
+// init_container blocks (at any depth) name images: every resource with a pod template among
+// the provider's docs/resources (github.com/hashicorp/terraform-provider-kubernetes), the
+// legacy name and its `_v1` successor.
 var kubernetesWorkloadTypes = []string{
 	"kubernetes_pod", "kubernetes_pod_v1",
 	"kubernetes_deployment", "kubernetes_deployment_v1",

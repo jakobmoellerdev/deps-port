@@ -8,3 +8,11 @@ path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 SAP SE or an SAP affiliate company and Open Component Model contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Renovate's built-in preset definitions, extracted from renovatebot/renovate (see
+# third_party/renovate/README.md). Read by deps at run time, never compiled into its binaries.
+[[annotations]]
+path = "third_party/renovate/presets.json"
+precedence = "override"
+SPDX-FileCopyrightText = "Mend.io, Rhys Arkins and Renovate contributors"
+SPDX-License-Identifier = "AGPL-3.0-only"

@@ -3,6 +3,7 @@ package githubrunners
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -62,7 +63,8 @@ func TestUpdateTargets(t *testing.T) {
 		{"ubuntu", "20.04", "26.04"},
 		{"ubuntu", "22.04-arm", "26.04-arm"},
 		{"macos", "14", "26"},
-		{"macos", "13-large", "15-large"},
+		{"macos", "13-large", "26-large"},
+		{"macos", "12-large", "26-large"},
 		{"macos", "14-xlarge", "26-xlarge"},
 		{"macos", "15-intel", "26-intel"},
 		{"windows", "2019", "2025"},
@@ -95,20 +97,36 @@ func TestReleaseTime(t *testing.T) {
 	}
 }
 
-func TestTableDates(t *testing.T) {
-	for name, imgs := range images {
-		for _, img := range imgs {
-			if _, err := time.Parse(time.DateOnly, img.released); err != nil {
-				t.Errorf("%s-%s: %v", name, img.version, err)
+// TestTable checks the announcements: dated oldest first, every label `<name>-<version>` and
+// announced once, every retired label announced (a typo would leave its image an update target).
+func TestTable(t *testing.T) {
+	seen := map[string]bool{}
+	prev := ""
+	for _, a := range announcements {
+		if _, err := time.Parse(time.DateOnly, a.day); err != nil || a.day < prev {
+			t.Errorf("announcement %q after %q: %v", a.day, prev, err)
+		}
+		prev = a.day
+		for _, label := range a.labels {
+			if name, version, ok := strings.Cut(label, "-"); !ok || name == "" || version == "" || seen[label] {
+				t.Errorf("label %q: malformed or announced twice", label)
 			}
+			seen[label] = true
+		}
+	}
+	for label := range retired {
+		if !seen[label] {
+			t.Errorf("retired label %q is not announced", label)
 		}
 	}
 }
 
 func TestDeprecation(t *testing.T) {
 	s := New()
-	if got := s.Deprecation(dep.Dep{Name: "macos"}, "13"); got != "runner image macos-13 deprecated" {
-		t.Errorf("macos-13 = %q", got)
+	for _, v := range []string{"13", "14-xlarge"} {
+		if got, want := s.Deprecation(dep.Dep{Name: "macos"}, v), "runner image macos-"+v+" deprecated"; got != want {
+			t.Errorf("macos-%s = %q, want %q", v, got, want)
+		}
 	}
 	for _, v := range []string{"15", "latest", "99"} {
 		if got := s.Deprecation(dep.Dep{Name: "macos"}, v); got != "" {

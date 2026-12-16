@@ -752,14 +752,14 @@ func TestApkDefaultVersioning(t *testing.T) {
 	})
 }
 
-// TestDeb covers the deb datasource in every mode: Renovate's Dockerfile marker example, a
+// TestDeb covers the deb datasource in every mode: a Dockerfile marker without a registry, a
 // `deps:` annotation with a registry, the entry's registryUrl and a regex registryUrl group.
 func TestDeb(t *testing.T) {
 	const trixie = "https://deb.debian.org/debian?suite=trixie&components=main&binaryArch=amd64"
 	const sec = "https://security.debian.org/debian-security?suite=bookworm-security&components=main&binaryArch=amd64"
 	src := strings.Join([]string{
-		"# renovate: suite=bullseye depName=gcc-11 datasource=deb",          // 1 no registryUrl: the default
-		`ENV GCC_VERSION="11.2.0-19"`,                                       // 2
+		"# renovate: suite=bookworm depName=libpq5 datasource=deb",          // 1 no registryUrl: the default
+		`ENV LIBPQ_VERSION="15.13-0+deb12u1"`,                               // 2
 		"# renovate: datasource=deb depName=curl registryUrl=" + trixie,     // 3
 		"RUN apt-get install -y curl=8.14.1-2 && rm -rf /var/lib/apt/lists", // 4
 		"# deps: deb " + sec + " openssl",                                   // 5
@@ -779,7 +779,7 @@ func TestDeb(t *testing.T) {
 	}, "\n")
 	m := one(t, config.Custom{Files: []string{"x"}})
 	check(t, src, extract(t, m, src), DepTypeAnnotation, []want{
-		{2, "deb", "gcc-11", "", "deb", "11.2.0-19", "", ""},
+		{2, "deb", "libpq5", "", "deb", "15.13-0+deb12u1", "", ""},
 		{4, "deb", "curl", trixie, "deb", "8.14.1-2", "", ""},
 		{6, "deb", "openssl", sec, "deb", "3.0.15-1~deb12u1", "", ""},
 		{8, "deb", "git", "", "deb", "1:2.39.5-0+deb12u2", "", ""},
@@ -801,10 +801,10 @@ func TestDeb(t *testing.T) {
 	// Regex mode: a registryUrl group wins over the entry's registryUrl.
 	m = one(t, config.Custom{Files: []string{"x"}, Datasource: "deb", RegistryURL: trixie,
 		Match: `# renovate:(?: suite=(?P<suite>\S+))?(?: registryUrl=(?P<registryUrl>\S+))? depName=(?P<depName>\S+)\nENV \w+="(?P<currentValue>[^"]+)"`})
-	src = "# renovate: suite=bullseye depName=gcc-11\nENV GCC_VERSION=\"11.2.0-19\"\n" +
+	src = "# renovate: suite=bookworm depName=libpq5\nENV LIBPQ_VERSION=\"15.13-0+deb12u1\"\n" +
 		"# renovate: registryUrl=" + sec + " depName=openssl\nENV OPENSSL_VERSION=\"3.0.15-1~deb12u1\"\n"
 	check(t, src, extract(t, m, src), DepTypeRegex, []want{
-		{2, "deb", "gcc-11", trixie, "deb", "11.2.0-19", "", ""},
+		{2, "deb", "libpq5", trixie, "deb", "15.13-0+deb12u1", "", ""},
 		{4, "deb", "openssl", sec, "deb", "3.0.15-1~deb12u1", "", ""},
 	})
 	// An entry's own versioning wins over deb's default; a regex datasource group gets it.
@@ -865,9 +865,9 @@ func TestArtifactoryAnnotations(t *testing.T) {
 // The artifactory registry URL comes from a regex registryUrl group, else the entry's
 // registryUrl (several URLs, trailing slashes trimmed).
 func TestArtifactoryRegexRegistryURL(t *testing.T) {
-	// Renovate's artifactory readme example: an OpenAPI definition fetched from a generic repository.
-	src := "const a = 'https://example.jfrog.io/artifactory/api-local/path/to/api/api-definition_v1.2.3.yaml';\n" +
-		"const b = 'api/other_v2.0.0.yaml';\n"
+	// A schema fetched from a generic repository, named by its path and a version suffix.
+	src := "const a = 'https://acme.jfrog.io/artifactory/schemas-local/billing/invoice/invoice-schema_v3.4.0.yaml';\n" +
+		"const b = 'schemas/payments_v1.9.0.yaml';\n"
 	m := one(t, config.Custom{
 		Files:       []string{"f"},
 		Match:       `'(?P<registryUrl>https://[^'/]+/artifactory/[^'/]+/)?(?P<packageName>[^']+/)[a-z-]+_(?P<currentValue>v?[0-9.]+)\.yaml'`,
@@ -875,8 +875,8 @@ func TestArtifactoryRegexRegistryURL(t *testing.T) {
 		RegistryURL: "https://a.example/artifactory/r1 https://b.example/artifactory/r2/",
 	})
 	check(t, src, extract(t, m, src), DepTypeRegex, []want{
-		{1, "artifactory", "path/to/api", "https://example.jfrog.io/artifactory/api-local", "semver", "v1.2.3", "", ""},
-		{2, "artifactory", "api", "https://a.example/artifactory/r1 https://b.example/artifactory/r2", "semver", "v2.0.0", "", ""},
+		{1, "artifactory", "billing/invoice", "https://acme.jfrog.io/artifactory/schemas-local", "semver", "v3.4.0", "", ""},
+		{2, "artifactory", "schemas", "https://a.example/artifactory/r1 https://b.example/artifactory/r2", "semver", "v1.9.0", "", ""},
 	})
 }
 

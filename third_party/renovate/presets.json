@@ -1,0 +1,1298 @@
+{
+  "abandonments:recommended": {
+    "description": "Recommended configuration for abandoned packages, treating packages without a release for 1 year as abandoned, while taking into account community-sourced overrides.",
+    "packageRules": [
+      {
+        "abandonmentThreshold": "1 year",
+        "matchPackageNames": [
+          "*"
+        ]
+      },
+      {
+        "abandonmentThreshold": null,
+        "matchDatasources": [
+          "npm"
+        ],
+        "matchPackageNames": [
+          "@types/*"
+        ]
+      },
+      {
+        "abandonmentThreshold": "5 years",
+        "matchDatasources": [
+          "npm"
+        ],
+        "matchPackageNames": [
+          "eslint-plugin-no-only-tests"
+        ]
+      },
+      {
+        "abandonmentThreshold": "6 years",
+        "matchDatasources": [
+          "npm"
+        ],
+        "matchPackageNames": [
+          "lodash"
+        ]
+      }
+    ]
+  },
+  "config:best-practices": {
+    "description": "Preset with best practices from the Renovate maintainers. Recommended for advanced users, who want to follow our best practices.",
+    "extends": [
+      "config:recommended",
+      "docker:pinDigests",
+      "helpers:pinGitHubActionDigests",
+      ":configMigration",
+      ":pinDevDependencies",
+      "abandonments:recommended",
+      "security:minimumReleaseAgeNpm",
+      ":maintainLockFilesWeekly"
+    ]
+  },
+  "config:js-app": {
+    "description": "Default configuration for webapps.",
+    "extends": [
+      "config:recommended",
+      ":pinAllExceptPeerDependencies"
+    ]
+  },
+  "config:js-lib": {
+    "description": "Default configuration for libraries.",
+    "extends": [
+      "config:recommended",
+      ":pinOnlyDevDependencies"
+    ]
+  },
+  "config:recommended": {
+    "description": "Recommended configuration for most users. It does not matter what programming language you use.",
+    "extends": [
+      ":dependencyDashboard",
+      ":semanticPrefixFixDepsChoreOthers",
+      ":ignoreModulesAndTests",
+      "group:monorepos",
+      "group:recommended",
+      "mergeConfidence:age-confidence-badges",
+      "replacements:all",
+      "workarounds:all",
+      "security:php2shell",
+      "helpers:forgejoDigestChangelogs",
+      "helpers:giteaDigestChangelogs",
+      "helpers:githubDigestChangelogs",
+      "helpers:gitlabDigestChangelogs",
+      "helpers:goXPackagesChangelogLink",
+      "helpers:goXPackagesNameLink",
+      "helpers:renovateChangelog"
+    ]
+  },
+  "default:approveMajorUpdates": {
+    "description": "Require Dependency Dashboard approval for `major` updates.",
+    "packageRules": [
+      {
+        "dependencyDashboardApproval": true,
+        "matchUpdateTypes": [
+          "major"
+        ]
+      }
+    ]
+  },
+  "default:assignAndReview": {
+    "description": "Set `{{arg0}}` as assignee and reviewer of PRs.",
+    "extends": [
+      ":assignee({{arg0}})",
+      ":reviewer({{arg0}})"
+    ]
+  },
+  "default:assignee": {
+    "assignees": [
+      "{{arg0}}"
+    ],
+    "description": "Assign PRs to `{{arg0}}`."
+  },
+  "default:automergeAll": {
+    "automerge": true,
+    "description": "Automerge all upgrades (including `major`) if they pass tests."
+  },
+  "default:automergeBranch": {
+    "automergeType": "branch",
+    "description": "If automerging, push the new commit directly to the base branch (no PR)."
+  },
+  "default:automergeDigest": {
+    "description": "Automerge `digest` upgrades if they pass tests.",
+    "digest": {
+      "automerge": true
+    }
+  },
+  "default:automergeDisabled": {
+    "automerge": false,
+    "description": "Disable automerging feature - wait for humans to merge all PRs."
+  },
+  "default:automergeLinters": {
+    "description": "Update lint packages automatically if tests pass.",
+    "packageRules": [
+      {
+        "automerge": true,
+        "extends": [
+          "packages:linters"
+        ]
+      }
+    ]
+  },
+  "default:automergeMajor": {
+    "automerge": true,
+    "description": "Automerge all upgrades (including `major`) if they pass tests."
+  },
+  "default:automergeMinor": {
+    "description": "Automerge `patch` and `minor` upgrades if they pass tests.",
+    "lockFileMaintenance": {
+      "automerge": true
+    },
+    "minor": {
+      "automerge": true
+    },
+    "patch": {
+      "automerge": true
+    },
+    "pin": {
+      "automerge": true
+    }
+  },
+  "default:automergePatch": {
+    "description": "Automerge `patch` upgrades if they pass tests.",
+    "lockFileMaintenance": {
+      "automerge": true
+    },
+    "patch": {
+      "automerge": true
+    },
+    "pin": {
+      "automerge": true
+    },
+    "separateMinorPatch": true
+  },
+  "default:automergePr": {
+    "automergeType": "pr",
+    "description": "Raise a PR first before any automerging."
+  },
+  "default:automergeRequireAllStatusChecks": {
+    "description": "Require all status checks to pass before any automerging.",
+    "ignoreTests": false
+  },
+  "default:automergeStableNonMajor": {
+    "description": "Automerge non-major upgrades for semver stable packages if they pass tests.",
+    "packageRules": [
+      {
+        "automerge": true,
+        "matchCurrentVersion": "!/^0/",
+        "matchUpdateTypes": [
+          "minor",
+          "patch"
+        ]
+      }
+    ]
+  },
+  "default:automergeTesters": {
+    "description": "Update testing packages automatically if tests pass.",
+    "packageRules": [
+      {
+        "automerge": true,
+        "extends": [
+          "packages:test"
+        ]
+      }
+    ]
+  },
+  "default:automergeTypes": {
+    "description": "Update `@types/*` packages automatically if tests pass.",
+    "packageRules": [
+      {
+        "automerge": true,
+        "matchPackageNames": [
+          "@types/**"
+        ]
+      }
+    ]
+  },
+  "default:combinePatchMinorReleases": {
+    "description": "Do not separate `patch` and `minor` upgrades into separate PRs for the same dependency.",
+    "separateMinorPatch": false
+  },
+  "default:configMigration": {
+    "configMigration": true,
+    "description": "Enable Renovate configuration migration PRs when needed."
+  },
+  "default:dependencyDashboard": {
+    "dependencyDashboard": true,
+    "description": "Enable Renovate Dependency Dashboard creation."
+  },
+  "default:dependencyDashboardApproval": {
+    "dependencyDashboardApproval": true,
+    "description": "Enable Renovate Dependency Dashboard approval workflow."
+  },
+  "default:disableDependencyDashboard": {
+    "dependencyDashboard": false,
+    "description": "Disable Renovate Dependency Dashboard creation."
+  },
+  "default:disableDevDependencies": {
+    "description": "Do not update development dependencies.",
+    "packageRules": [
+      {
+        "enabled": false,
+        "matchDepTypes": [
+          "devDependencies",
+          "dev-dependencies",
+          "dev"
+        ]
+      }
+    ]
+  },
+  "default:disableDigestUpdates": {
+    "description": "Disable `digest` and Git hash updates.",
+    "digest": {
+      "enabled": false
+    }
+  },
+  "default:disableDomain": {
+    "description": "Disable requests to a particular domain.",
+    "hostRules": [
+      {
+        "enabled": false,
+        "matchHost": "{{arg0}}"
+      }
+    ]
+  },
+  "default:disableHost": {
+    "description": "Disable requests to a particular host.",
+    "hostRules": [
+      {
+        "enabled": false,
+        "matchHost": "https://{{arg0}}"
+      }
+    ]
+  },
+  "default:disableMajorUpdates": {
+    "description": "Disable `major` updates.",
+    "major": {
+      "enabled": false
+    }
+  },
+  "default:disablePeerDependencies": {
+    "description": "Do not update `peerDependencies` versions/ranges.",
+    "packageRules": [
+      {
+        "enabled": false,
+        "matchDepTypes": [
+          "peerDependencies"
+        ]
+      }
+    ]
+  },
+  "default:disablePrControls": {
+    "description": "Remove the checkbox controls from PRs.",
+    "prBodyTemplate": "{{{header}}}{{{table}}}{{{notes}}}{{{changelogs}}}{{{configDescription}}}{{{footer}}}"
+  },
+  "default:disableRateLimiting": {
+    "commitHourlyLimit": 0,
+    "description": "Remove hourly and concurrent rate limits.",
+    "prConcurrentLimit": 0,
+    "prHourlyLimit": 0
+  },
+  "default:disableRenovate": {
+    "description": "Disable Renovate.",
+    "enabled": false
+  },
+  "default:disableVulnerabilityAlerts": {
+    "description": "Disable vulnerability alerts completely.",
+    "vulnerabilityAlerts": {
+      "enabled": false
+    }
+  },
+  "default:doNotPinPackage": {
+    "description": "Disable version pinning for `{{arg0}}`.",
+    "packageRules": [
+      {
+        "matchPackageNames": [
+          "{{arg0}}"
+        ],
+        "rangeStrategy": "replace"
+      }
+    ]
+  },
+  "default:docker": {
+    "description": "Keep Dockerfile `FROM` sources updated.",
+    "docker-compose": {
+      "enabled": true
+    },
+    "dockerfile": {
+      "enabled": true
+    }
+  },
+  "default:enablePreCommit": {
+    "description": "Enable the pre-commit manager.",
+    "pre-commit": {
+      "enabled": true
+    }
+  },
+  "default:enableRenovate": {
+    "description": "Enable Renovate.",
+    "enabled": true
+  },
+  "default:enableVulnerabilityAlerts": {
+    "description": "Raise PR when vulnerability alerts are detected.",
+    "vulnerabilityAlerts": {
+      "enabled": true
+    }
+  },
+  "default:enableVulnerabilityAlertsWithAdditionalLabel": {
+    "description": "Raise PR when vulnerability alerts are detected with label `{{arg0}}`, in addition to any existing list of PR labels.",
+    "vulnerabilityAlerts": {
+      "addLabels": [
+        "{{arg0}}"
+      ],
+      "enabled": true
+    }
+  },
+  "default:enableVulnerabilityAlertsWithLabel": {
+    "description": "Raise PR when vulnerability alerts are detected with label `{{arg0}}`, replacing any existing list of PR labels.",
+    "vulnerabilityAlerts": {
+      "enabled": true,
+      "labels": [
+        "{{arg0}}"
+      ]
+    }
+  },
+  "default:followTag": {
+    "description": "For package `{{arg0}}`, strictly follow release tag `{{arg1}}`.",
+    "packageRules": [
+      {
+        "followTag": "{{arg1}}",
+        "matchPackageNames": [
+          "{{arg0}}"
+        ]
+      }
+    ]
+  },
+  "default:gitSignOff": {
+    "commitTrailers": [
+      "Signed-off-by: {{{gitAuthor}}}"
+    ],
+    "description": "Append `Signed-off-by:` to signoff Git commits."
+  },
+  "default:githubComToken": {
+    "description": "Use provided token for `github.com` lookups. Do not configure this if you are already running on `github.com`.",
+    "hostRules": [
+      {
+        "encrypted": {
+          "token": "{{arg0}}"
+        },
+        "hostType": "github",
+        "matchHost": "github.com"
+      }
+    ]
+  },
+  "default:gomod": {
+    "description": "Enable Go modules support.",
+    "gomod": {
+      "enabled": true
+    }
+  },
+  "default:group": {
+    "description": "Group `{{arg1}}` packages into same branch/PR.",
+    "packageRules": [
+      {
+        "extends": [
+          "{{arg0}}"
+        ],
+        "groupName": "{{arg1}}"
+      }
+    ]
+  },
+  "default:ignoreModulesAndTests": {
+    "description": "Ignore `node_modules`, `bower_components`, `vendor` and various test/tests (except for nuget) directories.",
+    "ignorePaths": [
+      "**/node_modules/**",
+      "**/bower_components/**",
+      "**/vendor/**",
+      "**/examples/**",
+      "**/__tests__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/__fixtures__/**"
+    ],
+    "nuget": {
+      "ignorePaths": [
+        "**/node_modules/**",
+        "**/bower_components/**",
+        "**/vendor/**",
+        "**/examples/**",
+        "**/__fixtures__/**"
+      ]
+    }
+  },
+  "default:ignoreUnstable": {
+    "description": "Upgrade to unstable versions only if the existing version is unstable.",
+    "ignoreUnstable": true
+  },
+  "default:includeNodeModules": {
+    "description": "Include `package.json` files found within `node_modules` folders or `bower_components`.",
+    "ignorePaths": []
+  },
+  "default:label": {
+    "description": "Apply label `{{arg0}}` to PRs.",
+    "labels": [
+      "{{arg0}}"
+    ]
+  },
+  "default:labels": {
+    "description": "Apply labels `{{arg0}}` and `{{arg1}}` to PRs.",
+    "labels": [
+      "{{arg0}}",
+      "{{arg1}}"
+    ]
+  },
+  "default:maintainLockFilesDisabled": {
+    "description": "Update existing lock files only when `package.json` is modified.",
+    "lockFileMaintenance": {
+      "enabled": false
+    }
+  },
+  "default:maintainLockFilesMonthly": {
+    "description": "Run lock file maintenance (updates) on the first day of each month.",
+    "lockFileMaintenance": {
+      "enabled": true,
+      "extends": [
+        "schedule:monthly"
+      ]
+    }
+  },
+  "default:maintainLockFilesWeekly": {
+    "description": "Run lock file maintenance (updates) early Monday mornings.",
+    "lockFileMaintenance": {
+      "enabled": true,
+      "extends": [
+        "schedule:weekly"
+      ]
+    }
+  },
+  "default:meteor": {
+    "description": "Keep Meteor Npm.depends packages updated.",
+    "meteor": {
+      "enabled": true
+    }
+  },
+  "default:noUnscheduledUpdates": {
+    "description": "Only update branches when scheduled.",
+    "updateNotScheduled": false
+  },
+  "default:npm": {
+    "description": "Keep `package.json` npm dependencies updated.",
+    "npm": {
+      "enabled": true
+    }
+  },
+  "default:pathSemanticCommitType": {
+    "description": "Use semanticCommitType `{{arg1}}` for all package files matching path `{{arg0}}`.",
+    "packageRules": [
+      {
+        "matchFileNames": [
+          "{{arg0}}"
+        ],
+        "semanticCommitType": "{{arg1}}"
+      }
+    ]
+  },
+  "default:pinAllExceptPeerDependencies": {
+    "description": "Pin all dependency versions except `peerDependencies`.",
+    "packageRules": [
+      {
+        "matchPackageNames": [
+          "*"
+        ],
+        "rangeStrategy": "pin"
+      },
+      {
+        "matchDepTypes": [
+          "engines",
+          "peerDependencies"
+        ],
+        "rangeStrategy": "auto"
+      }
+    ]
+  },
+  "default:pinDependencies": {
+    "description": "Pin dependency versions where `depType=dependencies`. Usually applies only to non-dev dependencies in `package.json`.",
+    "packageRules": [
+      {
+        "matchDepTypes": [
+          "dependencies"
+        ],
+        "rangeStrategy": "pin"
+      }
+    ]
+  },
+  "default:pinDevDependencies": {
+    "description": "Pin dependency versions for development dependencies.",
+    "packageRules": [
+      {
+        "matchDepTypes": [
+          "devDependencies",
+          "dev-dependencies",
+          "dev"
+        ],
+        "rangeStrategy": "pin"
+      }
+    ]
+  },
+  "default:pinDigestsDisabled": {
+    "description": "Disable pinning of dependency digests.\n\nNote: This preset does not revert the digest pinning set from within the packageRules, when set at root level or via extends).\nSee [Docker - Disable digest pinning](./docker.md#disable-digest-pinning) for more details.",
+    "pinDigests": false
+  },
+  "default:pinOnlyDevDependencies": {
+    "description": "Pin dependency versions for development dependencies and retain SemVer ranges for others.",
+    "packageRules": [
+      {
+        "matchPackageNames": [
+          "*"
+        ],
+        "rangeStrategy": "replace"
+      },
+      {
+        "matchDepTypes": [
+          "devDependencies",
+          "dev-dependencies",
+          "dev"
+        ],
+        "rangeStrategy": "pin"
+      },
+      {
+        "matchDepTypes": [
+          "peerDependencies"
+        ],
+        "rangeStrategy": "widen"
+      }
+    ]
+  },
+  "default:pinSkipCi": {
+    "description": "Add `[skip ci]` to commit message body whenever pinning.",
+    "pin": {
+      "commitBody": "[skip ci]"
+    }
+  },
+  "default:pinVersions": {
+    "description": "Use version pinning (maintain a single version only and not SemVer ranges).",
+    "rangeStrategy": "pin"
+  },
+  "default:prConcurrentLimit10": {
+    "description": "Limit to maximum 10 open PRs at any time.",
+    "prConcurrentLimit": 10
+  },
+  "default:prConcurrentLimit20": {
+    "description": "Limit to maximum 20 open PRs at any time.",
+    "prConcurrentLimit": 20
+  },
+  "default:prConcurrentLimitNone": {
+    "description": "Remove limit for open PRs at any time.",
+    "prConcurrentLimit": 0
+  },
+  "default:prHourlyLimit1": {
+    "description": "Rate limit PR creation to a maximum of one per hour.",
+    "prHourlyLimit": 1
+  },
+  "default:prHourlyLimit2": {
+    "description": "Rate limit PR creation to a maximum of two per hour.",
+    "prHourlyLimit": 2
+  },
+  "default:prHourlyLimit4": {
+    "description": "Rate limit PR creation to a maximum of four per hour.",
+    "prHourlyLimit": 4
+  },
+  "default:prHourlyLimitNone": {
+    "description": "Removes rate limit for PR creation per hour.",
+    "prHourlyLimit": 0
+  },
+  "default:prImmediately": {
+    "description": "Raise PRs immediately (after branch is created).",
+    "prCreation": "immediate"
+  },
+  "default:prNotPending": {
+    "description": "Wait for branch tests to pass or fail before creating the PR.",
+    "prCreation": "not-pending"
+  },
+  "default:preserveSemverRanges": {
+    "description": "Preserve (but continue to upgrade) any existing SemVer ranges.",
+    "packageRules": [
+      {
+        "matchPackageNames": [
+          "*"
+        ],
+        "rangeStrategy": "replace"
+      }
+    ]
+  },
+  "default:rebaseStalePrs": {
+    "description": "Rebase existing PRs any time the base branch has been updated.",
+    "rebaseWhen": "behind-base-branch"
+  },
+  "default:renovatePrefix": {
+    "branchPrefix": "renovate/",
+    "description": "Add the `renovate/` prefix to all branch names."
+  },
+  "default:respectLatest": {
+    "description": "Upgrade versions up to the \"latest\" tag in the npm registry.",
+    "respectLatest": true
+  },
+  "default:reviewer": {
+    "description": "Add `{{arg0}}` as reviewer for PRs.",
+    "reviewers": [
+      "{{arg0}}"
+    ]
+  },
+  "default:semanticCommitScope": {
+    "description": "Use semantic commit scope `{{arg0}}` for all commits and PR titles.",
+    "semanticCommitScope": "{{arg0}}"
+  },
+  "default:semanticCommitScopeDisabled": {
+    "description": "Disable semantic commit scope for all commits and PR titles.",
+    "semanticCommitScope": null
+  },
+  "default:semanticCommitType": {
+    "description": "Use `{{arg0}}` as semantic commit type for commit messages and PR titles.",
+    "semanticCommitType": "{{arg0}}"
+  },
+  "default:semanticCommitTypeAll": {
+    "description": "If Renovate detects semantic commits, it will use semantic commit type `{{arg0}}` for all commits.",
+    "packageRules": [
+      {
+        "matchFileNames": [
+          "**/*"
+        ],
+        "semanticCommitType": "{{arg0}}"
+      }
+    ]
+  },
+  "default:semanticCommits": {
+    "description": "Use semantic prefixes for commit messages and PR titles.",
+    "semanticCommits": "enabled"
+  },
+  "default:semanticCommitsDisabled": {
+    "description": "Disable semantic prefixes for commit messages and PR titles.",
+    "semanticCommits": "disabled"
+  },
+  "default:semanticPrefixChore": {
+    "description": "Use `chore` as semantic commit type for commit messages and PR titles.",
+    "extends": [
+      ":semanticCommitType(chore)"
+    ]
+  },
+  "default:semanticPrefixFix": {
+    "description": "Use `fix` as semantic commit type for commit messages and PR titles.",
+    "extends": [
+      ":semanticCommitType(fix)"
+    ]
+  },
+  "default:semanticPrefixFixDepsChoreOthers": {
+    "description": "Use semantic commit type `fix` for dependencies and `chore` for all others if semantic commits are in use.",
+    "packageRules": [
+      {
+        "matchPackageNames": [
+          "*"
+        ],
+        "semanticCommitType": "chore"
+      },
+      {
+        "matchDepTypes": [
+          "dependencies",
+          "require"
+        ],
+        "semanticCommitType": "fix"
+      },
+      {
+        "matchDatasources": [
+          "maven"
+        ],
+        "matchDepTypes": [
+          "compile",
+          "provided",
+          "runtime",
+          "system",
+          "import",
+          "parent"
+        ],
+        "semanticCommitType": "fix"
+      },
+      {
+        "matchDepTypes": [
+          "project.dependencies",
+          "project.optional-dependencies"
+        ],
+        "matchManagers": [
+          "pep621",
+          "poetry"
+        ],
+        "semanticCommitType": "fix"
+      },
+      {
+        "matchDepTypes": [
+          "dependencies",
+          "extras"
+        ],
+        "matchManagers": [
+          "poetry"
+        ],
+        "semanticCommitType": "fix"
+      },
+      {
+        "matchJsonata": [
+          "isLockfileUpdate = true"
+        ],
+        "semanticCommitType": "chore"
+      }
+    ]
+  },
+  "default:separateMajorReleases": {
+    "description": "Separate `major` versions of dependencies into individual branches/PRs.",
+    "separateMajorMinor": true
+  },
+  "default:separateMultipleMajorReleases": {
+    "description": "Separate each `major` version of dependencies into individual branches/PRs.",
+    "separateMajorMinor": true,
+    "separateMultipleMajor": true
+  },
+  "default:separateMultipleMinorReleases": {
+    "description": "Separate each `minor` version of dependencies into individual branches/PRs.",
+    "separateMultipleMinor": true
+  },
+  "default:separatePatchReleases": {
+    "description": "Separate `patch` and `minor` releases of dependencies into separate PRs.",
+    "separateMinorPatch": true
+  },
+  "default:skipArtifactsUpdate": {
+    "description": "Skips artifact updates.",
+    "skipArtifactsUpdate": true
+  },
+  "default:skipStatusChecks": {
+    "description": "Skip status checks and automerge right away.",
+    "ignoreTests": true
+  },
+  "default:timezone": {
+    "description": "Evaluate schedules according to timezone `{{arg0}}`.",
+    "timezone": "{{arg0}}"
+  },
+  "default:updateNotScheduled": {
+    "description": "Keep existing branches updated even when not scheduled.",
+    "updateNotScheduled": true
+  },
+  "default:widenPeerDependencies": {
+    "description": "Always widen `peerDependencies` SemVer ranges when updating, instead of replacing.",
+    "packageRules": [
+      {
+        "matchDepTypes": [
+          "peerDependencies"
+        ],
+        "rangeStrategy": "widen"
+      }
+    ]
+  },
+  "docker:disable": {
+    "circleci": {
+      "enabled": false
+    },
+    "description": "Disable Docker updates.",
+    "docker-compose": {
+      "enabled": false
+    },
+    "dockerfile": {
+      "enabled": false
+    }
+  },
+  "docker:disableMajor": {
+    "description": "Disable Docker `major` updates.",
+    "packageRules": [
+      {
+        "enabled": false,
+        "matchDatasources": [
+          "docker"
+        ],
+        "matchUpdateTypes": [
+          "major"
+        ]
+      }
+    ]
+  },
+  "docker:enableMajor": {
+    "description": "Enable Docker `major` updates.",
+    "packageRules": [
+      {
+        "enabled": true,
+        "matchDatasources": [
+          "docker"
+        ],
+        "matchUpdateTypes": [
+          "major"
+        ]
+      }
+    ]
+  },
+  "docker:pinDigests": {
+    "description": "Pin Docker digests.",
+    "packageRules": [
+      {
+        "matchDatasources": [
+          "docker"
+        ],
+        "pinDigests": true
+      },
+      {
+        "matchManagers": [
+          "argocd",
+          "devcontainer",
+          "helmv3",
+          "pyenv"
+        ],
+        "pinDigests": false
+      }
+    ]
+  },
+  "group:all": {
+    "description": "Group all updates together.",
+    "groupName": "all dependencies",
+    "groupSlug": "all",
+    "packageRules": [
+      {
+        "groupName": "all dependencies",
+        "groupSlug": "all",
+        "matchPackageNames": [
+          "*"
+        ]
+      }
+    ],
+    "separateMajorMinor": false
+  },
+  "group:allDigest": {
+    "description": "Group all `digest` updates together.",
+    "packageRules": [
+      {
+        "groupName": "all digest updates",
+        "groupSlug": "all-digest",
+        "matchPackageNames": [
+          "*"
+        ],
+        "matchUpdateTypes": [
+          "digest"
+        ]
+      }
+    ]
+  },
+  "group:allNonMajor": {
+    "description": "Group all `minor` and `patch` updates together.",
+    "packageRules": [
+      {
+        "groupName": "all non-major dependencies",
+        "groupSlug": "all-minor-patch",
+        "matchPackageNames": [
+          "*"
+        ],
+        "matchUpdateTypes": [
+          "minor",
+          "patch"
+        ]
+      }
+    ]
+  },
+  "helpers:pinGitHubActionDigests": {
+    "description": "Pin `github-action` digests.",
+    "packageRules": [
+      {
+        "matchDepTypes": [
+          "action",
+          "workflow"
+        ],
+        "pinDigests": true
+      }
+    ]
+  },
+  "schedule:automergeDaily": {
+    "automergeSchedule": [
+      "* 0-3 * * *"
+    ],
+    "description": "Schedule automerge daily before 4 AM."
+  },
+  "schedule:automergeEarlyMondays": {
+    "automergeSchedule": [
+      "* 0-3 * * 1"
+    ],
+    "description": "Schedule automerge on Monday mornings (before 4 AM)."
+  },
+  "schedule:automergeMonthly": {
+    "automergeSchedule": [
+      "* 0-3 1 * *"
+    ],
+    "description": "Schedule automerge for the first day of each month, before 4 AM."
+  },
+  "schedule:automergeNonOfficeHours": {
+    "automergeSchedule": [
+      "* 0-4,22-23 * * 1-5",
+      "* * * * 0,6"
+    ],
+    "description": "Schedule automerge during typical non-office hours on weekdays (i.e., 10 PM - 5 AM) and anytime on weekends."
+  },
+  "schedule:automergeOfficeHours": {
+    "automergeSchedule": [
+      "* 8-17 * * 1-5"
+    ],
+    "description": "Schedule automerge during typical office hours on weekdays (i.e., 8 AM - 6 PM)."
+  },
+  "schedule:automergeQuarterly": {
+    "automergeSchedule": [
+      "* * 1 */3 *"
+    ],
+    "description": "Schedule automerge on the first day of each quarter (i.e., January, April, July, October)."
+  },
+  "schedule:automergeWeekdays": {
+    "automergeSchedule": [
+      "* * * * 1-5"
+    ],
+    "description": "Schedule automerge anytime on weekdays."
+  },
+  "schedule:automergeWeekends": {
+    "automergeSchedule": [
+      "* * * * 0,6"
+    ],
+    "description": "Schedule automerge anytime on weekends."
+  },
+  "schedule:automergeWeekly": {
+    "description": "Schedule automerge weekly.",
+    "extends": [
+      "schedule:automergeEarlyMondays"
+    ]
+  },
+  "schedule:automergeYearly": {
+    "automergeSchedule": [
+      "* * 1 */12 *"
+    ],
+    "description": "Schedule automerge once a year on the first day of January (not recommended)."
+  },
+  "schedule:daily": {
+    "description": "Schedule daily before 4 AM.",
+    "schedule": [
+      "* 0-3 * * *"
+    ]
+  },
+  "schedule:earlyMondays": {
+    "description": "Weekly schedule on early Monday mornings (before 4 AM).",
+    "schedule": [
+      "* 0-3 * * 1"
+    ]
+  },
+  "schedule:monthly": {
+    "description": "Schedule once a month on the first day of the month before 4 AM.",
+    "schedule": [
+      "* 0-3 1 * *"
+    ]
+  },
+  "schedule:nonOfficeHours": {
+    "description": "Schedule during typical non-office hours on weekdays (i.e., 10 PM - 5 AM) and anytime on weekends.",
+    "schedule": [
+      "* 0-4,22-23 * * 1-5",
+      "* * * * 0,6"
+    ]
+  },
+  "schedule:officeHours": {
+    "description": "Schedule during typical office hours on weekdays (i.e., 8 AM - 6 PM).",
+    "schedule": [
+      "* 8-17 * * 1-5"
+    ]
+  },
+  "schedule:quarterly": {
+    "description": "Schedule on the first day of each quarter (i.e., January, April, July, October).",
+    "schedule": [
+      "* * 1 */3 *"
+    ]
+  },
+  "schedule:weekdays": {
+    "description": "Schedule for weekdays.",
+    "schedule": [
+      "* * * * 1-5"
+    ]
+  },
+  "schedule:weekends": {
+    "description": "Schedule for weekends.",
+    "schedule": [
+      "* * * * 0,6"
+    ]
+  },
+  "schedule:weekly": {
+    "description": "Schedule weekly.",
+    "extends": [
+      "schedule:earlyMondays"
+    ]
+  },
+  "schedule:yearly": {
+    "description": "Schedule once a year on the first day of January (not recommended).",
+    "schedule": [
+      "* * 1 */12 *"
+    ]
+  },
+  "security:minimumReleaseAgeCrate": {
+    "description": "Wait until the Crate version is three days old before raising the update. This a) introduces a short delay to allow for malware researchers and scanners to (possibly) detect any malicious behaviour in crates, and b) reduces the risk of upgrading to a newly published crate that its owner deletes during crates.io's initial 72-hour deletion window.",
+    "packageRules": [
+      {
+        "internalChecksFilter": "strict",
+        "matchDatasources": [
+          "crate"
+        ],
+        "minimumReleaseAge": "3 days"
+      },
+      {
+        "description": "Do not require Minimum Release Age for update types that are controlled by the package manager",
+        "matchUpdateTypes": [
+          "lockFileMaintenance"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's lock file maintenance functionality does not support validating Minimum Release Age, as the package manager performs the required changes to update package(s). Confirm whether your package manager perform its own validation for the Minimum Release Age of packages."
+        ],
+        "matchDatasources": [
+          "crate"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for package replacements",
+        "matchUpdateTypes": [
+          "replacement"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's replacement functionality [does not currently](https://github.com/renovatebot/renovate/issues/39400) wire in the release age for a package, so the Minimum Release Age checks can apply. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "crate"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for package pinning",
+        "matchUpdateTypes": [
+          "pin"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's pin functionality [does not currently](https://github.com/renovatebot/renovate/issues/40288) wire in the release age for a package, so the Minimum Release Age checks can apply. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "crate"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for update types that do not provide a release timestamp",
+        "matchUpdateTypes": [
+          "bump",
+          "lockfileUpdate",
+          "rollback"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate does not enforce Minimum Release Age for `bump`, `lockfileUpdate`, or `rollback` updates, so these are raised without a Minimum Release Age check. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "crate"
+        ]
+      }
+    ]
+  },
+  "security:minimumReleaseAgeNpm": {
+    "description": "Wait until the npm package is three days old before raising the update. This a) introduces a short delay to allow for malware researchers and scanners to (possibly) detect any malicious behaviour in packages, and b) prevents the maintainer and/or NPM from unpublishing a package you already upgraded to, breaking builds.",
+    "packageRules": [
+      {
+        "internalChecksFilter": "strict",
+        "matchDatasources": [
+          "npm"
+        ],
+        "minimumReleaseAge": "3 days"
+      },
+      {
+        "description": "Do not require Minimum Release Age for update types that are controlled by the package manager",
+        "matchUpdateTypes": [
+          "lockFileMaintenance"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's lock file maintenance functionality does not support validating Minimum Release Age, as the package manager performs the required changes to update package(s). Confirm whether your package manager perform its own validation for the Minimum Release Age of packages."
+        ],
+        "matchDatasources": [
+          "npm"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for package replacements",
+        "matchUpdateTypes": [
+          "replacement"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's replacement functionality [does not currently](https://github.com/renovatebot/renovate/issues/39400) wire in the release age for a package, so the Minimum Release Age checks can apply. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "npm"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for package pinning",
+        "matchUpdateTypes": [
+          "pin"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's pin functionality [does not currently](https://github.com/renovatebot/renovate/issues/40288) wire in the release age for a package, so the Minimum Release Age checks can apply. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "npm"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for update types that do not provide a release timestamp",
+        "matchUpdateTypes": [
+          "bump",
+          "lockfileUpdate",
+          "rollback"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate does not enforce Minimum Release Age for `bump`, `lockfileUpdate`, or `rollback` updates, so these are raised without a Minimum Release Age check. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "npm"
+        ]
+      }
+    ]
+  },
+  "security:minimumReleaseAgePypi": {
+    "description": "Wait until the Python package is three days old before raising the update. This introduces a short delay to allow for malware researchers and scanners to (possibly) detect any malicious behaviour in packages.",
+    "packageRules": [
+      {
+        "internalChecksFilter": "strict",
+        "matchDatasources": [
+          "pypi"
+        ],
+        "minimumReleaseAge": "3 days"
+      },
+      {
+        "description": "Do not require Minimum Release Age for update types that are controlled by the package manager",
+        "matchUpdateTypes": [
+          "lockFileMaintenance"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's lock file maintenance functionality does not support validating Minimum Release Age, as the package manager performs the required changes to update package(s). Confirm whether your package manager perform its own validation for the Minimum Release Age of packages."
+        ],
+        "matchDatasources": [
+          "pypi"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for package replacements",
+        "matchUpdateTypes": [
+          "replacement"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's replacement functionality [does not currently](https://github.com/renovatebot/renovate/issues/39400) wire in the release age for a package, so the Minimum Release Age checks can apply. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "pypi"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for package pinning",
+        "matchUpdateTypes": [
+          "pin"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate's pin functionality [does not currently](https://github.com/renovatebot/renovate/issues/40288) wire in the release age for a package, so the Minimum Release Age checks can apply. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "pypi"
+        ]
+      },
+      {
+        "description": "Do not require Minimum Release Age for update types that do not provide a release timestamp",
+        "matchUpdateTypes": [
+          "bump",
+          "lockfileUpdate",
+          "rollback"
+        ],
+        "minimumReleaseAge": null,
+        "prBodyNotes": [
+          "⚠️ Renovate does not enforce Minimum Release Age for `bump`, `lockfileUpdate`, or `rollback` updates, so these are raised without a Minimum Release Age check. You will need to manually validate the Minimum Release Age for these package(s)."
+        ],
+        "matchDatasources": [
+          "pypi"
+        ]
+      }
+    ]
+  },
+  "workarounds:all": {
+    "extends": [
+      "workarounds:mavenCommonsAncientVersion",
+      "workarounds:ignoreSpringCloudNumeric",
+      "workarounds:ignoreWeb3jCoreWithOldReleaseTimestamp",
+      "workarounds:ignoreHttp4sDigestMilestones",
+      "workarounds:typesNodeVersioning",
+      "workarounds:nodeDockerVersioning",
+      "workarounds:doNotUpgradeFromAlpineStableToEdge",
+      "workarounds:supportRedHatImageVersion",
+      "workarounds:javaLTSVersions",
+      "workarounds:disableEclipseLifecycleMapping",
+      "workarounds:disableGradleReplacements",
+      "workarounds:disableMavenParentRoot",
+      "workarounds:containerbase",
+      "workarounds:bitnamiDockerImageVersioning",
+      "workarounds:clamavDockerImageVersioning",
+      "workarounds:grafanaDockerImageVersioning",
+      "workarounds:k3sKubernetesVersioning",
+      "workarounds:rke2KubernetesVersioning",
+      "workarounds:libericaJdkDockerVersioning",
+      "workarounds:ubuntuDockerVersioning",
+      "workarounds:groupings",
+      "workarounds:helmDocs",
+      "workarounds:guavaVariants"
+    ],
+    "overrideDescription": [
+      "Apply crowd-sourced workarounds for known problems with packages."
+    ]
+  },
+  "workarounds:nodeDockerVersioning": {
+    "description": "Use node versioning for `node` docker images.",
+    "packageRules": [
+      {
+        "matchDatasources": [
+          "docker"
+        ],
+        "matchPackageNames": [
+          "/(?:^|/)node$/",
+          "!calico/node",
+          "!docker.io/calico/node",
+          "!ghcr.io/devcontainers/features/node",
+          "!kindest/node",
+          "!docker.io/kindest/node"
+        ],
+        "versionCompatibility": "^(?<version>[^-]+)(?<compatibility>-.*)?$",
+        "versioning": "node"
+      }
+    ]
+  },
+  "workarounds:typesNodeVersioning": {
+    "description": "Use node versioning for `@types/node`.",
+    "packageRules": [
+      {
+        "matchManagers": [
+          "npm"
+        ],
+        "matchPackageNames": [
+          "@types/node"
+        ],
+        "versioning": "node"
+      }
+    ]
+  }
+}

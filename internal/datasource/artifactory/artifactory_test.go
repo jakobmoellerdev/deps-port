@@ -18,6 +18,11 @@ import (
 	"github.com/open-component-model/deps/internal/platform"
 )
 
+// Fixtures:
+//   - testdata/version-folders.html: the listing of a folder per version, fetched 2026-12-16
+//     from https://releases.jfrog.io/artifactory/jfrog-mc/compose/
+//   - testdata/version-files.html: the listing of a file per version (and a checksum file) in
+//     the same layout, with an `Artifactory/<version> Server` footer.
 func fixture(t *testing.T, name string) []byte {
 	t.Helper()
 	b, err := os.ReadFile("testdata/" + name)
@@ -53,18 +58,22 @@ func server(t *testing.T, pages map[string][]byte) (*httptest.Server, *atomic.In
 }
 
 func TestReleasesFolders(t *testing.T) {
-	srv, n := server(t, map[string][]byte{"/artifactory/generic/project/": fixture(t, "releases-as-folders.html")})
+	srv, n := server(t, map[string][]byte{"/artifactory/jfrog-mc/compose/": fixture(t, "version-folders.html")})
 	s := New(srv.Client(), nil, nil)
-	d := dep.Dep{Name: "project", Source: srv.URL + "/artifactory/generic", Datasource: Name}
+	d := dep.Dep{Name: "compose", Source: srv.URL + "/artifactory/jfrog-mc", Datasource: Name}
 	rels, err := s.Releases(t.Context(), d, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := versions(rels), []string{"1.0.0", "1.0.1", "1.0.2", "1.0.3"}; !slices.Equal(got, want) {
+	want := []string{
+		"4.2.0", "4.3.2", "4.4.0", "4.4.1", "4.4.2", "4.5.0", "4.6.1", "4.6.2", "4.6.3", "4.6.5", "4.7.10", "4.7.11",
+		"4.7.13", "4.7.14", "4.7.15", "4.7.16", "4.7.2", "4.7.3", "4.7.4", "4.7.5", "4.7.7", "4.7.8", "4.7.9",
+	}
+	if got := versions(rels); !slices.Equal(got, want) {
 		t.Fatalf("versions = %v, want %v", got, want)
 	}
-	tm, err := s.ReleaseTime(t.Context(), d, "1.0.1")
-	if err != nil || !tm.Equal(time.Date(2021, 8, 23, 20, 3, 0, 0, time.UTC)) {
+	tm, err := s.ReleaseTime(t.Context(), d, "4.7.16")
+	if err != nil || !tm.Equal(time.Date(2021, 10, 4, 11, 27, 0, 0, time.UTC)) {
 		t.Fatalf("ReleaseTime = %v, %v", tm, err)
 	}
 	if tm, _ := s.ReleaseTime(t.Context(), d, "9.9.9"); !tm.IsZero() {
@@ -73,24 +82,25 @@ func TestReleasesFolders(t *testing.T) {
 	if n.Load() != 1 {
 		t.Fatalf("requests = %d, want 1", n.Load())
 	}
-	if _, err := s.Digest(t.Context(), d, "1.0.0"); err == nil {
+	if _, err := s.Digest(t.Context(), d, "4.2.0"); err == nil {
 		t.Fatal("Digest: want error")
 	}
 }
 
 func TestReleasesFilesFullURL(t *testing.T) {
-	srv, _ := server(t, map[string][]byte{"/artifactory/generic/project/": fixture(t, "releases-as-files.html")})
+	srv, _ := server(t, map[string][]byte{"/artifactory/tools-generic/kubeconform/": fixture(t, "version-files.html")})
 	s := New(srv.Client(), nil, nil)
-	d := dep.Dep{Name: srv.URL + "/artifactory/generic/project", Datasource: Name}
+	d := dep.Dep{Name: srv.URL + "/artifactory/tools-generic/kubeconform", Datasource: Name}
 	rels, err := s.Releases(t.Context(), d, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := versions(rels), []string{"1.0.0", "1.0.1", "1.0.2", "1.0.3"}; !slices.Equal(got, want) {
+	want := []string{"kubeconform-0.6.4.tar.gz", "kubeconform-0.6.6.tar.gz", "kubeconform-0.6.7.tar.gz", "kubeconform-0.7.0.tar.gz", "checksums.txt"}
+	if got := versions(rels); !slices.Equal(got, want) {
 		t.Fatalf("versions = %v, want %v", got, want)
 	}
-	tm, _ := s.ReleaseTime(t.Context(), d, "1.0.3")
-	if !tm.Equal(time.Date(2021, 2, 6, 9, 54, 0, 0, time.UTC)) {
+	tm, _ := s.ReleaseTime(t.Context(), d, "kubeconform-0.7.0.tar.gz")
+	if !tm.Equal(time.Date(2025, 3, 11, 7, 58, 0, 0, time.UTC)) {
 		t.Fatalf("ReleaseTime = %v", tm)
 	}
 }
@@ -98,10 +108,10 @@ func TestReleasesFilesFullURL(t *testing.T) {
 func TestReleasesMergesRegistries(t *testing.T) {
 	srv, _ := server(t, map[string][]byte{
 		"/a/p/": []byte(`<pre><a href="../">../</a>
-<a href="1.0.0/">1.0.0/</a>  21-Jul-2021 20:08    -
-<a href="1.1.0/">1.1.0/</a>  22-Jul-2021 20:08    -</pre>`),
-		"/b/p/": []byte(`<pre><a href="1.1.0/">1.1.0/</a>  01-Jan-2020 00:00    -
-<a href="2.0.0/">2.0.0/</a>  2022-03-04 05:06    -
+<a href="3.4.0/">3.4.0/</a>  09-Feb-2023 13:41    -
+<a href="3.5.0/">3.5.0/</a>  17-May-2023 06:12    -</pre>`),
+		"/b/p/": []byte(`<pre><a href="3.5.0/">3.5.0/</a>  28-Apr-2023 22:30    -
+<a href="4.0.0/">4.0.0/</a>  2024-01-15 10:45    -
 <a href="x&amp;y">x&amp;y</a></pre>`),
 	})
 	s := New(srv.Client(), nil, nil)
@@ -110,12 +120,12 @@ func TestReleasesMergesRegistries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := versions(rels), []string{"1.0.0", "1.1.0", "2.0.0", "x&y"}; !slices.Equal(got, want) {
+	if got, want := versions(rels), []string{"3.4.0", "3.5.0", "4.0.0", "x&y"}; !slices.Equal(got, want) {
 		t.Fatalf("versions = %v, want %v", got, want)
 	}
 	for v, want := range map[string]time.Time{
-		"1.1.0": time.Date(2021, 7, 22, 20, 8, 0, 0, time.UTC), // first registry wins
-		"2.0.0": time.Date(2022, 3, 4, 5, 6, 0, 0, time.UTC),
+		"3.5.0": time.Date(2023, 5, 17, 6, 12, 0, 0, time.UTC), // first registry wins
+		"4.0.0": time.Date(2024, 1, 15, 10, 45, 0, 0, time.UTC),
 		"x&y":   {},
 	} {
 		if tm, _ := s.ReleaseTime(t.Context(), d, v); !tm.Equal(want) {
@@ -125,7 +135,7 @@ func TestReleasesMergesRegistries(t *testing.T) {
 }
 
 func TestReleasesErrors(t *testing.T) {
-	srv, _ := server(t, map[string][]byte{"/empty/p/": []byte("<html><a href=\"../\">../</a></html>")})
+	srv, _ := server(t, map[string][]byte{"/empty/p/": []byte("<html><a href=\"../\">../</a> <a href=\"..\">..</a></html>")})
 	s := New(srv.Client(), nil, nil)
 	for name, d := range map[string]dep.Dep{
 		"HTTP 404":       {Name: "p", Source: srv.URL + "/missing"},
@@ -157,7 +167,7 @@ func TestReleasesErrors(t *testing.T) {
 // mirror that answered must not decide the update on its own. Only a 404/410 or a listing
 // without entries falls through to the next registry.
 func TestReleasesRegistryUnreadable(t *testing.T) {
-	const listing = `<pre><a href="1.0.0/">1.0.0/</a>  21-Jul-2021 20:08    -</pre>`
+	const listing = `<pre><a href="0.9.1/">0.9.1/</a>  03-Sep-2024 15:20    -</pre>`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/down/p/":
@@ -177,7 +187,7 @@ func TestReleasesRegistryUnreadable(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "503") || rels != nil {
 		t.Fatalf("Releases = %v, %v; want the 503", versions(rels), err)
 	}
-	if _, err := s.ReleaseTime(t.Context(), d, "1.0.0"); err == nil {
+	if _, err := s.ReleaseTime(t.Context(), d, "0.9.1"); err == nil {
 		t.Error("ReleaseTime: want error")
 	}
 
@@ -202,7 +212,7 @@ func TestAuth(t *testing.T) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		_, _ = w.Write([]byte(`<a href="1.0.0/">1.0.0/</a>  21-Jul-2021 20:08    -`))
+		_, _ = w.Write([]byte(`<a href="0.9.1/">0.9.1/</a>  03-Sep-2024 15:20    -`))
 	}))
 	defer srv.Close()
 	hostPort := strings.TrimPrefix(srv.URL, "http://")

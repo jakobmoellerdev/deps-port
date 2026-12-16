@@ -146,10 +146,9 @@ func merge(parent, child map[string]any) map[string]any {
 type resolver struct {
 	ctx       context.Context
 	fetcher   *Fetcher
+	presets   *Presets // Renovate's built-in presets
 	notes     *notes
 	monorepos bool
-	// replacements holds the replacements:* presets in the chain (see translator.replacements).
-	replacements replacementPresets
 	// remoteKeys are the top-level keys of fetched presets (see translator.builtinOnly).
 	remoteKeys map[string]bool
 }
@@ -249,6 +248,12 @@ func prBodyPreset(repo, name string) bool {
 		name == "helpers:renovateChangelog")
 }
 
+// workaroundsAll is Renovate's workarounds:all, which config:recommended extends.
+const workaroundsAll = "workarounds:all"
+
+// nodeWorkarounds are the workarounds:* presets deps translates (Node.js versioning).
+var nodeWorkarounds = []string{"workarounds:typesNodeVersioning", "workarounds:nodeDockerVersioning"}
+
 // preset loads the fragment of extends entry e (index i of its list); nil means skipped.
 func (r *resolver) preset(e string, i int) (map[string]any, error) {
 	ref, err := parsePreset(e)
@@ -267,32 +272,44 @@ func (r *resolver) preset(e string, i int) (map[string]any, error) {
 			return nil, nil
 		case name == "helpers:pinGitHubActionDigests":
 		case ref.repo == "replacements":
-			r.replacements.add(e, ref.name)
+			// deps has no list of moved packages to map Renovate's replacements presets to.
+			if ref.name == "all" {
+				r.notes.info(e, "deps ships no built-in replacements list; add rules with replacementName for the moves you need")
+			} else {
+				r.notes.warn(e, "deps ships no built-in replacements list; add a rule with replacementName for this move")
+			}
 			return nil, nil
 		case prBodyPreset(ref.repo, name):
 			return nil, nil
-		case ref.repo == "workarounds" && builtin[name] == "":
+		case name == workaroundsAll:
+		case ref.repo == "workarounds" && !slices.Contains(nodeWorkarounds, name):
 			r.notes.info(e, "no deps equivalent")
 			return nil, nil
-		case name == workaroundsAll:
-			// Renovate's workarounds:all extends two dozen presets; builtin holds the two
-			// deps can express (Node.js versioning), so the rest is reported here.
-			r.notes.info(e, "only the Node.js versioning workarounds have a deps equivalent")
 		case ref.repo == "helpers",
 			name == "security:openssf-scorecard", name == "security:php2shell":
 			r.notes.info(e, "no deps equivalent")
 			return nil, nil
 		}
-		src, ok := builtin[name]
+		var ok bool
+		if frag, ok, err = r.presets.get(r.ctx, name); err != nil {
+			return nil, configErr("extends[%d] %q: Renovate's built-in presets: %v", i, e, err)
+		}
 		if !ok {
 			r.notes.warn(e, "unknown built-in preset, skipped")
 			return nil, nil
 		}
-		v, err := parseJSON5([]byte(src))
-		if err != nil {
-			return nil, fmt.Errorf("built-in preset %s: %w", name, err) // the table is broken
+		if name == workaroundsAll {
+			// Renovate's workarounds:all extends two dozen presets; only the Node.js
+			// versioning ones have a deps equivalent, so the rest is reported once here.
+			var kept []any
+			for _, w := range extendsList(frag["extends"]) {
+				if slices.Contains(nodeWorkarounds, w) {
+					kept = append(kept, w)
+				}
+			}
+			frag["extends"] = kept
+			r.notes.info(e, "only the Node.js versioning workarounds have a deps equivalent")
 		}
-		frag, _ = v.(map[string]any)
 	} else {
 		if frag, err = r.fetcher.fetch(r.ctx, ref, fmt.Sprintf("extends[%d] %q", i, e), r.notes); err != nil {
 			return nil, err

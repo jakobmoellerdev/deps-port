@@ -80,8 +80,8 @@ func (n *notes) warn(path, format string, a ...any) { n.add(Warn, path, format, 
 
 // Load reads the Renovate config of dir (explicitPath if set), resolves its presets and
 // translates it into a .deps.yaml document. f fetches remote presets; nil rejects them.
-// Config problems are *config.Error.
-func Load(ctx context.Context, dir, explicitPath string, f *Fetcher) (*Result, error) {
+// presets holds Renovate's built-in presets; nil rejects them. Config problems are *config.Error.
+func Load(ctx context.Context, dir, explicitPath string, f *Fetcher, presets *Presets) (*Result, error) {
 	p, raw, err := readConfig(dir, explicitPath)
 	if err != nil {
 		return nil, err
@@ -91,7 +91,7 @@ func Load(ctx context.Context, dir, explicitPath string, f *Fetcher) (*Result, e
 	}
 	setOrigins(raw, "")
 	n := &notes{}
-	r := &resolver{ctx: ctx, fetcher: f, notes: n}
+	r := &resolver{ctx: ctx, fetcher: f, presets: presets, notes: n}
 	cfg, err := r.resolve(raw, nil, nil)
 	if err != nil {
 		return nil, err
@@ -99,7 +99,7 @@ func Load(ctx context.Context, dir, explicitPath string, f *Fetcher) (*Result, e
 	if enabled, ok := cfg["enabled"].(bool); ok && !enabled {
 		return nil, configErr("%s: enabled: false disables Renovate for this repository", p)
 	}
-	t := &translator{n: n, monorepos: r.monorepos, repl: r.replacements, cdKept: map[string]bool{}, own: raw, remote: r.remoteKeys}
+	t := &translator{n: n, monorepos: r.monorepos, cdKept: map[string]bool{}, own: raw, remote: r.remoteKeys}
 	doc := t.translate(cfg)
 
 	shown := p
@@ -387,8 +387,10 @@ func positive(v any) bool {
 
 func isTrue(v any) bool { return v == true }
 
-// silentKeys are consumed without a note.
-func silentKey(k string) bool { return k == "$schema" || k == "description" || k == originKey }
+// silentKeys are consumed without a note: documentation and provenance, no settings.
+func silentKey(k string) bool {
+	return k == "$schema" || k == "description" || k == "overrideDescription" || k == originKey
+}
 
 // topCopies and ruleCopies map the Renovate keys deps takes unchanged (config.RenovateOptions
 // rows with Copy) to their deps key, at the top level and in rules (rules[] rows, and
@@ -414,7 +416,6 @@ type translator struct {
 	n         *notes
 	sep       [3]bool // the top-level separateMajorMinor, separateMultipleMajor, separateMinorPatch
 	monorepos bool
-	repl      replacementPresets
 	cds       omap            // translated customDatasources
 	cdsSrc    []byte          // cds as YAML, rendered on demand (cdsYAML); nil after a change
 	cdKept    map[string]bool // names in cds
@@ -461,10 +462,11 @@ func builtinOrigin(origin string) bool {
 
 // Implicit reports whether a translated rule, by its origin (the comment deps migrate writes
 // above it, config.Rule.Comment), was not written in the Renovate file itself: a rule of a
-// preset (`<preset> packageRules[i]`), a rule of the replacements presets, or an ignore rule
-// deps adds for managers Renovate does not run (`Renovate has no <m> manager`,
-// `<m> is disabled by default in Renovate`, `<m>.enabled: false`, `enabledManagers`). Such
-// rules matching no dependency of a repository is expected.
+// preset (`<preset> packageRules[i]`), a rule earlier deps versions wrote for the replacements
+// presets (`replacements:<name>`), or an ignore rule deps adds for managers Renovate does not
+// run (`Renovate has no <m> manager`, `<m> is disabled by default in Renovate`,
+// `<m>.enabled: false`, `enabledManagers`). Such rules matching no dependency of a repository
+// is expected.
 func Implicit(origin string) bool {
 	return strings.Contains(origin, " packageRules[") ||
 		strings.HasPrefix(origin, "replacements:") ||
@@ -682,7 +684,6 @@ func (t *translator) translate(cfg map[string]any) omap {
 	securityGroup := t.vulnerabilityAlerts(vam)
 	t.n.builtin = false
 	emit("builtins.monorepos", t.monorepos)
-	emit("builtins.replacements", t.replacements(t.repl))
 	automerge, _ := cfg["automerge"].(bool)
 	rebase := ""
 	if v, ok := get("rebaseWhen"); ok {
@@ -1086,7 +1087,9 @@ func (t *translator) lockFileMaintenance(v any) (omap, bool) {
 				}
 			}
 		default:
-			t.n.info("lockFileMaintenance."+k, "no deps equivalent; ignored")
+			if !silentKey(k) {
+				t.n.info("lockFileMaintenance."+k, "no deps equivalent; ignored")
+			}
 		}
 	}
 	if _, ok := m["schedule"]; enabled && !ok {

@@ -97,22 +97,31 @@ func TestResolvePresentationOnlyPresetsAreSilent(t *testing.T) {
 	}
 }
 
+// testPresets returns the repository's built-in presets file (PresetsFile) with extra presets
+// (JSON5 by name) added.
+func testPresets(t testing.TB, extra map[string]string) *Presets {
+	t.Helper()
+	p := &Presets{Source: filepath.Join("..", "..", PresetsFile)}
+	m, err := p.load(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range extra {
+		frag, err := parseJSON5([]byte(v))
+		if err != nil {
+			t.Fatal(err)
+		}
+		m[k] = frag
+	}
+	p.once.Do(func() { p.m = m })
+	return p
+}
+
 // resolveWith resolves cfg with extra built-in presets.
 func resolveWith(t *testing.T, presets map[string]string, cfg string) (map[string]any, *notes) {
 	t.Helper()
-	for k, v := range presets {
-		old, had := builtin[k]
-		builtin[k] = v
-		t.Cleanup(func() {
-			if had {
-				builtin[k] = old
-			} else {
-				delete(builtin, k)
-			}
-		})
-	}
 	n := &notes{}
-	r := &resolver{ctx: t.Context(), notes: n}
+	r := &resolver{ctx: t.Context(), presets: testPresets(t, presets), notes: n}
 	m := mustJSON5(t, cfg)
 	setOrigins(m, "")
 	got, err := r.resolve(m, nil, nil)
@@ -178,13 +187,57 @@ func TestResolveRegistryAliasesMerge(t *testing.T) {
 	}
 }
 
-// The built-in preset table is valid JSON5 and every preset resolves.
+// Every preset of the built-in presets file resolves.
 func TestBuiltinPresets(t *testing.T) {
-	for name := range builtin {
-		r := &resolver{ctx: t.Context(), notes: &notes{}}
+	p := testPresets(t, nil)
+	for name := range p.m {
+		r := &resolver{ctx: t.Context(), presets: p, notes: &notes{}}
 		if _, err := r.resolve(map[string]any{"extends": []any{name}}, nil, nil); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+// Without the built-in presets file, extending a built-in preset fails and says how to supply
+// the file; configs without built-in presets do not need it.
+func TestBuiltinPresetsUnavailable(t *testing.T) {
+	p := &Presets{Source: filepath.Join(t.TempDir(), "missing.json")}
+	r := &resolver{ctx: t.Context(), presets: p, notes: &notes{}}
+	_, err := r.resolve(map[string]any{"extends": []any{"config:recommended"}}, nil, nil)
+	if err == nil || !strings.Contains(err.Error(), `extends[0] "config:recommended": Renovate's built-in presets: reading `) || !strings.Contains(err.Error(), PresetsEnv) {
+		t.Errorf("err = %v", err)
+	}
+	r = &resolver{ctx: t.Context(), notes: &notes{}}
+	if _, err := r.resolve(map[string]any{"extends": []any{":automergeAll"}}, nil, nil); err == nil || !strings.Contains(err.Error(), "not available here") {
+		t.Errorf("nil presets: err = %v", err)
+	}
+	if _, err := r.resolve(map[string]any{"extends": []any{"group:monorepos", "replacements:all"}, "prHourlyLimit": 2.0}, nil, nil); err != nil {
+		t.Errorf("no built-in preset definitions needed: %v", err)
+	}
+}
+
+// The built-in presets file is fetched from an http(s) Source once, however many presets are
+// resolved with it.
+func TestBuiltinPresetsURL(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("..", "..", PresetsFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var hits int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		_, _ = w.Write(src)
+	}))
+	defer srv.Close()
+	p := &Presets{Source: srv.URL + "/presets.json", Client: srv.Client()}
+	for _, cfg := range []string{`{extends: ['config:recommended']}`, `{extends: [':automergeMinor', 'schedule:weekly']}`} {
+		r := &resolver{ctx: t.Context(), presets: p, notes: &notes{}}
+		if _, err := r.resolve(mustJSON5(t, cfg), nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if hits != 1 {
+		t.Errorf("requests = %d, want 1", hits)
 	}
 }
 
@@ -245,7 +298,7 @@ func TestFetcher(t *testing.T) {
 		}
 	}
 	write(`{extends: ['github>org/presets', 'github>org/presets:go#v1', 'local>org/presets', 'gitea>org/presets//dir/p.json5#main']}`)
-	res, err := Load(t.Context(), dir, "", f)
+	res, err := Load(t.Context(), dir, "", f, testPresets(t, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,16 +313,16 @@ func TestFetcher(t *testing.T) {
 	}
 
 	write(`{extends: ['github>org/presets:missing']}`)
-	if _, err := Load(t.Context(), dir, "", f); err == nil || err.Error() != `extends[0] "github>org/presets:missing": missing.json not found in org/presets` {
+	if _, err := Load(t.Context(), dir, "", f, testPresets(t, nil)); err == nil || err.Error() != `extends[0] "github>org/presets:missing": missing.json not found in org/presets` {
 		t.Errorf("missing file: %v", err)
 	}
 	write(`{extends: ['local>org/presets:sub/nope']}`)
-	if _, err := Load(t.Context(), dir, "", f); err == nil || err.Error() != `extends[0] "local>org/presets:sub/nope": preset sub/nope not found in sub.json` {
+	if _, err := Load(t.Context(), dir, "", f, testPresets(t, nil)); err == nil || err.Error() != `extends[0] "local>org/presets:sub/nope": preset sub/nope not found in sub.json` {
 		t.Errorf("missing key: %v", err)
 	}
 	f = &Fetcher{Platform: func(context.Context) (platform.Info, error) { return platform.Info{}, errors.New("no origin") }}
 	write(`{extends: ['local>org/presets']}`)
-	_, err = Load(t.Context(), dir, "", f)
+	_, err = Load(t.Context(), dir, "", f, testPresets(t, nil))
 	if err == nil || err.Error() != `extends[0] "local>org/presets": cannot detect the repository's forge for local> presets: no origin` {
 		t.Errorf("no forge: %v", err)
 	}
@@ -305,7 +358,7 @@ func TestFetcherGitLab(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "renovate.json"), []byte(`{extends: ['local>group/sub/presets']}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	res, err := Load(t.Context(), dir, "", f)
+	res, err := Load(t.Context(), dir, "", f, testPresets(t, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,14 +377,15 @@ func TestFetcherGitLab(t *testing.T) {
 // ignorePresets drops matching extends entries, in the config's own list and in every
 // preset it extends.
 func TestResolveIgnorePresets(t *testing.T) {
-	builtin["default:testIgnore"] = `{extends: ['group:monorepos', ':testIgnoreRule'], prHourlyLimit: 4}`
-	builtin["default:testIgnoreRule"] = `{packageRules: [{matchPackageNames: ['a']}]}`
-	t.Cleanup(func() { delete(builtin, "default:testIgnore"); delete(builtin, "default:testIgnoreRule") })
+	p := testPresets(t, map[string]string{
+		"default:testIgnore":     `{extends: ['group:monorepos', ':testIgnoreRule'], prHourlyLimit: 4}`,
+		"default:testIgnoreRule": `{packageRules: [{matchPackageNames: ['a']}]}`,
+	})
 	for _, cfg := range []string{
 		`{extends: ['config:recommended'], ignorePresets: ['group:monorepos', 'group:recommended']}`,
 		`{extends: [':testIgnore'], ignorePresets: ['group:monorepos', ':testIgnoreRule']}`,
 	} {
-		r := &resolver{ctx: t.Context(), notes: &notes{}}
+		r := &resolver{ctx: t.Context(), presets: p, notes: &notes{}}
 		got, err := r.resolve(mustJSON5(t, cfg), nil, nil)
 		if err != nil {
 			t.Fatal(err)
@@ -372,7 +426,7 @@ func TestFetcherCache(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "renovate.json"), []byte(`{extends: ['local>org/presets:a', 'local>org/presets:b']}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	res, err := Load(t.Context(), dir, "", f)
+	res, err := Load(t.Context(), dir, "", f, testPresets(t, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -409,7 +463,7 @@ func TestFetcherCache(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "renovate.json"), []byte(`{extends: ['local>org/presets:a', 'local>org/presets:b'], ignorePresets: ['local>org/presets:base(a)']}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if res, err = Load(t.Context(), dir, "", f); err != nil {
+	if res, err = Load(t.Context(), dir, "", f, testPresets(t, nil)); err != nil {
 		t.Fatal(err)
 	}
 	if y := string(res.YAML); strings.Contains(y, "names: [a]") || !strings.Contains(y, "names: [b]") {

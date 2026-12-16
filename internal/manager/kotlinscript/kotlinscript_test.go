@@ -11,11 +11,13 @@ import (
 	"github.com/open-component-model/deps/internal/patch"
 )
 
-// Fixtures (fetched 2026-11-09):
-//   - testdata/build.main.kts, testdata/end-to-end-tests.main.kts:
+// Fixtures:
+//   - testdata/build.main.kts, testdata/end-to-end-tests.main.kts (fetched 2026-11-09):
 //     https://raw.githubusercontent.com/typesafegithub/github-workflows-kt/main/.github/workflows/<name>
-//   - testdata/renovate-*.main.kts: Renovate's kotlin-script fixtures,
-//     https://raw.githubusercontent.com/renovatebot/renovate/main/lib/modules/manager/kotlin-script/__fixtures__/<name without renovate->
+//   - testdata/annotation-layouts.main.kts: annotations on one line, split over lines and
+//     spaced around `:` and `(`.
+//   - testdata/incomplete-coordinates.main.kts: coordinates missing their group, artifact or
+//     version next to a complete one.
 func fixture(t *testing.T, name string) string {
 	t.Helper()
 	b, err := os.ReadFile("testdata/" + name)
@@ -83,21 +85,21 @@ func TestExtract(t *testing.T) {
 			"11 Wandalen:wretry.action v3",
 			"12 fwilhe2:setup-kotlin v1",
 		}},
-		{name: "renovate generic case", src: fixture(t, "renovate-generic-case.main.kts"), want: []string{
-			"2 it.krzeminski:github-actions-kotlin-dsl 0.22.0",
-			"4 org.eclipse.jgit:org.eclipse.jgit 4.6.0.201612231935-r",
-			"9 org.jetbrains.lets-plot:lets-plot-kotlin-jvm 3.0.2",
+		{name: "annotation layouts", src: fixture(t, "annotation-layouts.main.kts"), want: []string{
+			"4 com.squareup.okhttp3:okhttp 4.12.0",
+			"6 com.google.guava:guava 33.2.1-jre",
+			"11 org.jetbrains.kotlinx:kotlinx-datetime-jvm 0.6.0",
 		}},
-		{name: "renovate missing parts", src: fixture(t, "renovate-missing-parts.main.kts"), want: []string{
-			"2 it.krzeminski:github-actions-kotlin-dsl 0.22.0",
+		{name: "incomplete coordinates", src: fixture(t, "incomplete-coordinates.main.kts"), want: []string{
+			"2 com.github.ajalt.clikt:clikt-jvm 4.4.0",
 		}},
 		{name: "repositories after deps, deduplicated, empty dropped",
-			src: "@file:Repository(\"https://jitpack.io\")\n@file:DependsOn(\"a:b:1.0\")\n" +
-				"@file:Repository(\"https://some.other.repo/foo/bar/baz\")\n@file:Repository(\"\")\n@file:Repository(\"https://jitpack.io/\")\n",
-			source: "https://jitpack.io/ https://some.other.repo/foo/bar/baz/", want: []string{"2 a:b 1.0"}},
+			src: "@file:Repository(\"https://maven.pkg.jetbrains.space/public/p/ktor/eap\")\n@file:DependsOn(\"io.ktor:ktor-client-core:3.0.0\")\n" +
+				"@file:Repository(\"https://repo.example.org/releases\")\n@file:Repository(\"\")\n@file:Repository(\"https://maven.pkg.jetbrains.space/public/p/ktor/eap/\")\n",
+			source: "https://maven.pkg.jetbrains.space/public/p/ktor/eap/ https://repo.example.org/releases/", want: []string{"2 io.ktor:ktor-client-core 3.0.0"}},
 		{name: "vararg annotations",
-			src:    "@file:Repository(\"https://jitpack.io\", \"https://some.other.repo\")\n@file:DependsOn(\"a:b:1.0\", \"c:d:2.0\")\n",
-			source: "https://jitpack.io/ https://some.other.repo/", want: []string{"2 a:b 1.0", "2 c:d 2.0"}},
+			src:    "@file:Repository(\"https://nexus.example.net/maven\", \"https://mirror.example.net/m2\")\n@file:DependsOn(\"x:y:0.1\", \"p:q:0.2\")\n",
+			source: "https://nexus.example.net/maven/ https://mirror.example.net/m2/", want: []string{"2 x:y 0.1", "2 p:q 0.2"}},
 		{name: "named arguments and options",
 			src: "@file:Repository(\"https://maven.example.com\", options = [\"username=\\$MAVEN_USER\", \"password=x\"])\n" +
 				"@file:DependsOn(artifactsCoordinates = [\"a:b:1.0\"], options = [\"transitive=false\"])\n",
@@ -162,13 +164,13 @@ func TestExtract(t *testing.T) {
 }
 
 func TestEdits(t *testing.T) {
-	src := fixture(t, "renovate-generic-case.main.kts")
+	src := fixture(t, "annotation-layouts.main.kts")
 	ds, err := New().Extract("x.main.kts", []byte(src), manager.Env{})
 	if err != nil || len(ds) != 3 {
 		t.Fatalf("deps %v, err %v", ds, err)
 	}
 	var edits []patch.Edit
-	for _, u := range []dep.Update{{Dep: ds[1], NewVersion: "7.4.0.202509020913-r"}, {Dep: ds[2], NewVersion: "4.11.2"}} {
+	for _, u := range []dep.Update{{Dep: ds[1], NewVersion: "33.3.1-jre"}, {Dep: ds[2], NewVersion: "0.6.1"}} {
 		e, err := New().Edits(u)
 		if err != nil || len(e) != 1 {
 			t.Fatalf("edits %v, err %v", e, err)
@@ -180,20 +182,20 @@ func TestEdits(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := `#!/usr/bin/env kotlin
-@file:DependsOn("it.krzeminski:github-actions-kotlin-dsl:0.22.0")
+
+// Fetches the changelog of a release and prints its date.
+@file:DependsOn("com.squareup.okhttp3:okhttp:4.12.0")
 @file:DependsOn(
-  "org.eclipse.jgit:org.eclipse.jgit:7.4.0.202509020913-r"
+    "com.google.guava:guava:33.3.1-jre"
 )
+@file  :	DependsOn
+    (
 
-@file : DependsOn
-  (
-  "org.jetbrains.lets-plot:lets-plot-kotlin-jvm:4.11.2"
+        "org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.6.1"
+    )
 
-)
-
-// ...
-
-println("Hello world")
+val client = okhttp3.OkHttpClient()
+println(kotlinx.datetime.Clock.System.now())
 `
 	if string(out) != want {
 		t.Errorf("out =\n%s", out)

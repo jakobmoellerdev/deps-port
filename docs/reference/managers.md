@@ -961,7 +961,7 @@ Updates `<tool> <version> [fallback versions…]` lines of `.tool-versions`. Onl
 | `astro` | `github-releases` | `astronomer/astro-cli` |  |
 | `atmos` | `github-releases` | `cloudposse/atmos` |  |
 | `aws-cli` | `git-tags` | `aws/aws-cli` |  |
-| `aws-vault` | `github-releases` | `99designs/aws-vault` |  |
+| `aws-vault` | `github-releases` | `ByteNess/aws-vault` |  |
 | `awscli` | `git-tags` | `aws/aws-cli` |  |
 | `azure-cli` | `github-releases` | `Azure/azure-cli` | extractVersion `^azure-cli-(?<version>\d.*)$` |
 | `bats` | `github-releases` | `bats-core/bats-core` |  |
@@ -1039,8 +1039,8 @@ Updates `<tool> <version> [fallback versions…]` lines of `.tool-versions`. Onl
 | `kind` | `github-releases` | `kubernetes-sigs/kind` |  |
 | `ko` | `github-releases` | `ko-build/ko` |  |
 | `kotlin` | `github-releases` | `JetBrains/kotlin` |  |
-| `ktlint` | `github-releases` | `pinterest/ktlint` |  |
-| `kubebuilder` | `git-tags` | `kubernetes-sigs/kubebuilder` |  |
+| `ktlint` | `github-releases` | `ktlint/ktlint` |  |
+| `kubebuilder` | `github-releases` | `kubernetes-sigs/kubebuilder` |  |
 | `kubeconform` | `github-releases` | `yannh/kubeconform` |  |
 | `kubectl` | `github-releases` | `kubernetes/kubernetes` |  |
 | `kubectx` | `github-releases` | `ahmetb/kubectx` |  |
@@ -1049,7 +1049,7 @@ Updates `<tool> <version> [fallback versions…]` lines of `.tool-versions`. Onl
 | `kustomize` | `github-releases` | `kubernetes-sigs/kustomize` | extractVersion `^kustomize/v(?<version>\d.*)$` |
 | `lazygit` | `github-releases` | `jesseduffield/lazygit` |  |
 | `lefthook` | `github-releases` | `evilmartians/lefthook` |  |
-| `localstack` | `github-releases` | `localstack/localstack` |  |
+| `localstack` | `github-releases` | `localstack/localstack-cli` |  |
 | `lua` | `github-releases` | `lua/lua` |  |
 | `lychee` | `github-releases` | `lycheeverse/lychee` | extractVersion `^lychee-v(?<version>\d.*)$` |
 | `maestro` | `github-releases` | `mobile-dev-inc/maestro` | extractVersion `^cli-(?<version>\d.*)$` |
@@ -1105,10 +1105,10 @@ Updates `<tool> <version> [fallback versions…]` lines of `.tool-versions`. Onl
 | `swiftformat` | `github-releases` | `nicklockwood/SwiftFormat` |  |
 | `swiftlint` | `github-releases` | `realm/SwiftLint` |  |
 | `syft` | `github-releases` | `anchore/syft` |  |
-| `talhelper` | `git-tags` | `budimanjojo/talhelper` |  |
+| `talhelper` | `github-releases` | `budimanjojo/talhelper` |  |
 | `talosctl` | `git-tags` | `siderolabs/talos` |  |
 | `taplo` | `github-releases` | `tamasfe/taplo` |  |
-| `tart` | `github-releases` | `cirruslabs/tart` |  |
+| `tart` | `github-releases` | `openai/tart` |  |
 | `task` | `github-releases` | `go-task/task` |  |
 | `terraform` | `github-releases` | `hashicorp/terraform` |  |
 | `terraform-docs` | `git-tags` | `terraform-docs/terraform-docs` |  |
@@ -1127,7 +1127,7 @@ Updates `<tool> <version> [fallback versions…]` lines of `.tool-versions`. Onl
 | `typos` | `github-releases` | `crate-ci/typos` |  |
 | `usage` | `github-releases` | `jdx/usage` |  |
 | `uv` | `github-releases` | `astral-sh/uv` |  |
-| `vale` | `github-releases` | `errata-ai/vale` |  |
+| `vale` | `github-releases` | `vale-cli/vale` |  |
 | `vault` | `github-releases` | `hashicorp/vault` |  |
 | `vendir` | `github-releases` | `carvel-dev/vendir` |  |
 | `vercel` | `npm` | `vercel` |  |
@@ -1212,7 +1212,7 @@ Updates the `[tools]` table of mise config files. The file is scanned as TOML wi
 | `astro` | `github-releases` | `astronomer/astro-cli` |  |
 | `atmos` | `github-releases` | `cloudposse/atmos` |  |
 | `aws-cli` | `git-tags` | `aws/aws-cli` |  |
-| `aws-vault` | `github-releases` | `99designs/aws-vault` |  |
+| `aws-vault` | `github-releases` | `ByteNess/aws-vault` |  |
 | `awscli` | `git-tags` | `aws/aws-cli` |  |
 | `azure-cli` | `github-releases` | `Azure/azure-cli` | extractVersion `^azure-cli-(?<version>\d.*)$` |
 | `bats` | `github-releases` | `bats-core/bats-core` |  |
@@ -1290,8 +1290,8 @@ Updates the `[tools]` table of mise config files. The file is scanned as TOML wi
 | `kind` | `github-releases` | `kubernetes-sigs/kind` |  |
 | `ko` | `github-releases` | `ko-build/ko` |  |
 | `kotlin` | `github-releases` | `JetBrains/kotlin` |  |
-| `ktlint` | `github-releases` | `pinterest/ktlint` |  |
-| `kubebuilder` | `git-tags` | `kubernetes-sigs/kubebuilder` |  |
+| `ktlint` | `github-releases` | `ktlint/ktlint` |  |
+| `kubebuilder` | `github-releases` | `kubernetes-sigs/kubebuilder` |  |
 | `kubeconform` | `github-releases` | `yannh/kubeconform` |  |
 | `kubectl` | `github-releases` | `kubernetes/kubernetes` |  |
 | `kubectx` | `github-releases` | `ahmetb/kubectx` |  |
@@ -1300,7 +1300,7 @@ Updates the `[tools]` table of mise config files. The file is scanned as TOML wi
 | `kustomize` | `github-releases` | `kubernetes-sigs/kustomize` | extractVersion `^kustomize/v(?<version>\d.*)$` |
 | `lazygit` | `github-releases` | `jesseduffield/lazygit` |  |
 | `lefthook` | `github-releases` | `evilmartians/lefthook` |  |
-| `localstack` | `github-releases` | `localstack/localstack` |  |
+| `localstack` | `github-releases` | `localstack/localstack-cli` |  |
 | `lua` | `github-releases` | `lua/lua` |  |
 | `lychee` | `github-releases` | `lycheeverse/lychee` | extractVersion `^lychee-v(?<version>\d.*)$` |
 | `maestro` | `github-releases` | `mobile-dev-inc/maestro` | extractVersion `^cli-(?<version>\d.*)$` |
@@ -1356,10 +1356,10 @@ Updates the `[tools]` table of mise config files. The file is scanned as TOML wi
 | `swiftformat` | `github-releases` | `nicklockwood/SwiftFormat` |  |
 | `swiftlint` | `github-releases` | `realm/SwiftLint` |  |
 | `syft` | `github-releases` | `anchore/syft` |  |
-| `talhelper` | `git-tags` | `budimanjojo/talhelper` |  |
+| `talhelper` | `github-releases` | `budimanjojo/talhelper` |  |
 | `talosctl` | `git-tags` | `siderolabs/talos` |  |
 | `taplo` | `github-releases` | `tamasfe/taplo` |  |
-| `tart` | `github-releases` | `cirruslabs/tart` |  |
+| `tart` | `github-releases` | `openai/tart` |  |
 | `task` | `github-releases` | `go-task/task` |  |
 | `terraform` | `github-releases` | `hashicorp/terraform` |  |
 | `terraform-docs` | `git-tags` | `terraform-docs/terraform-docs` |  |
@@ -1378,7 +1378,7 @@ Updates the `[tools]` table of mise config files. The file is scanned as TOML wi
 | `typos` | `github-releases` | `crate-ci/typos` |  |
 | `usage` | `github-releases` | `jdx/usage` |  |
 | `uv` | `github-releases` | `astral-sh/uv` |  |
-| `vale` | `github-releases` | `errata-ai/vale` |  |
+| `vale` | `github-releases` | `vale-cli/vale` |  |
 | `vault` | `github-releases` | `hashicorp/vault` |  |
 | `vendir` | `github-releases` | `carvel-dev/vendir` |  |
 | `vercel` | `npm` | `vercel` |  |
@@ -4103,7 +4103,7 @@ Updates the Hex requirements and git tags of Elixir dependencies in `mix.exs` an
 
 - `auto` is `update-lockfile`, as in Renovate: versions the requirement admits are lockfile-only updates from the version mix.lock locks (`, lockfile` in the report; mix.exs is unchanged), others replace the requirement; a requirement with several comparators (`>= 1.0.0 and < 2.0.0`, `~> 1.0 or ~> 2.0`) is widened instead. Without mix.lock only versions outside the requirement are proposed.
 - Elixir's requirement grammar (`Version`): `~> 1.7` (`>= 1.7.0 and < 2.0.0-0`), `~> 1.7.2` (`>= 1.7.2 and < 1.8.0-0`), `==`, `!=`, `>`, `>=`, `<`, `<=` and bare versions (`1.7.2`, which is `==`), joined by `and` and `or` (`and` binding tighter). Versions are full SemVer (`1.7.2`, `2.0.0-rc.0`); only `~>` takes MAJOR.MINOR. As Hex resolves (`allow_pre: false`), a prerelease only satisfies an alternative of which a comparator names a prerelease.
-- Requirements are rewritten per [rangeStrategy](configuration.md#rangestrategy) (top level or per rule), after Renovate's hex versioning: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 0.12.0` → `== 0.13.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; `>` becomes `>=`, `!=` stays, upper bounds move past the version at their precision: `< 0.15.0` → `< 0.17.0` for 0.16.0, `<= 0.38.0` → `<= 0.39.0`). `widen` moves only the upper bounds of the last alternative (`>= 1.0.0 and < 2.0.0` → `>= 1.0.0 and < 3.0.0`), or appends the replaced last alternative (`~> 1.7` → `~> 1.7 or ~> 2.1`); `bump` raises the lower bounds of the first alternative admitting a newer version (`~> 1.7` → `~> 1.9` for 1.9.3, `>= 1.0.0 and < 2.0.0` → `>= 1.4.0 and < 2.0.0`), `in-range-only` only to versions the requirement admits; `pin` writes `== <version>`. The blanks after operators and the words between comparators are kept. `bump` of a requirement with several comparators widens, as in Renovate. A requirement without a lower bound (`>= 0.0.0`, `< 2.0.0`) is ranked from the locked version, and skipped without one.
+- Requirements are rewritten per [rangeStrategy](configuration.md#rangestrategy) (top level or per rule), after Renovate's hex versioning: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 2.3.1` → `== 2.4.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; `>` becomes `>=`, `!=` stays, upper bounds move past the version at their precision: `< 3.4.0` → `< 3.6.0` for 3.5.0, `<= 4.2.0` → `<= 4.5.1` for 4.5.1). `widen` moves only the upper bounds of the last alternative (`>= 1.0.0 and < 2.0.0` → `>= 1.0.0 and < 3.0.0`), or appends the replaced last alternative (`~> 1.7` → `~> 1.7 or ~> 2.1`); `bump` raises the lower bounds of the first alternative admitting a newer version (`~> 1.7` → `~> 1.9` for 1.9.3, `>= 1.0.0 and < 2.0.0` → `>= 1.4.0 and < 2.0.0`), `in-range-only` only to versions the requirement admits; `pin` writes `== <version>`. The blanks after operators and the words between comparators are kept. `bump` of a requirement with several comparators widens, as in Renovate. A requirement without a lower bound (`>= 0.0.0`, `< 2.0.0`) is ranked from the locked version, and skipped without one.
 - Versioning `hex` orders versions as SemVer 2.0 does (the build is ignored); versions with a `v` or fewer than three parts are not versions. Update types follow the three parts; prereleases are only proposed from one.
 
 **Lockfile (`apply`, `run`).**
@@ -4149,7 +4149,7 @@ Updates the Hex requirements of Gleam packages in `gleam.toml` and moves `manife
 
 - `auto` is `widen`, as in Renovate: versions the requirement admits are not proposed (enable [lockFileMaintenance](configuration.md#lockfilemaintenance) to move them in manifest.toml), others widen it (`>= 0.44.0 and < 2.0.0` → `>= 0.44.0 and < 3.0.0` for 2.1.0). Set `rangeStrategy: update-lockfile` for lockfile-only updates of admitted versions.
 - Elixir's requirement grammar (`Version`): `~> 1.7` (`>= 1.7.0 and < 2.0.0-0`), `~> 1.7.2` (`>= 1.7.2 and < 1.8.0-0`), `==`, `!=`, `>`, `>=`, `<`, `<=` and bare versions (`1.7.2`, which is `==`), joined by `and` and `or` (`and` binding tighter). Versions are full SemVer (`1.7.2`, `2.0.0-rc.0`); only `~>` takes MAJOR.MINOR. As Hex resolves (`allow_pre: false`), a prerelease only satisfies an alternative of which a comparator names a prerelease.
-- Requirements are rewritten per [rangeStrategy](configuration.md#rangestrategy) (top level or per rule), after Renovate's hex versioning: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 0.12.0` → `== 0.13.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; `>` becomes `>=`, `!=` stays, upper bounds move past the version at their precision: `< 0.15.0` → `< 0.17.0` for 0.16.0, `<= 0.38.0` → `<= 0.39.0`). `widen` moves only the upper bounds of the last alternative (`>= 1.0.0 and < 2.0.0` → `>= 1.0.0 and < 3.0.0`), or appends the replaced last alternative (`~> 1.7` → `~> 1.7 or ~> 2.1`); `bump` raises the lower bounds of the first alternative admitting a newer version (`~> 1.7` → `~> 1.9` for 1.9.3, `>= 1.0.0 and < 2.0.0` → `>= 1.4.0 and < 2.0.0`), `in-range-only` only to versions the requirement admits; `pin` writes `== <version>`. The blanks after operators and the words between comparators are kept. `bump` of a requirement with several comparators widens, as in Renovate. A requirement without a lower bound (`>= 0.0.0`, `< 2.0.0`) is ranked from the locked version, and skipped without one.
+- Requirements are rewritten per [rangeStrategy](configuration.md#rangestrategy) (top level or per rule), after Renovate's hex versioning: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 2.3.1` → `== 2.4.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; `>` becomes `>=`, `!=` stays, upper bounds move past the version at their precision: `< 3.4.0` → `< 3.6.0` for 3.5.0, `<= 4.2.0` → `<= 4.5.1` for 4.5.1). `widen` moves only the upper bounds of the last alternative (`>= 1.0.0 and < 2.0.0` → `>= 1.0.0 and < 3.0.0`), or appends the replaced last alternative (`~> 1.7` → `~> 1.7 or ~> 2.1`); `bump` raises the lower bounds of the first alternative admitting a newer version (`~> 1.7` → `~> 1.9` for 1.9.3, `>= 1.0.0 and < 2.0.0` → `>= 1.4.0 and < 2.0.0`), `in-range-only` only to versions the requirement admits; `pin` writes `== <version>`. The blanks after operators and the words between comparators are kept. `bump` of a requirement with several comparators widens, as in Renovate. A requirement without a lower bound (`>= 0.0.0`, `< 2.0.0`) is ranked from the locked version, and skipped without one.
 - Versioning `hex` orders versions as SemVer 2.0 does (the build is ignored); versions with a `v` or fewer than three parts are not versions. Update types follow the three parts; prereleases are only proposed from one.
 
 **Lockfile (`apply`, `run`).**

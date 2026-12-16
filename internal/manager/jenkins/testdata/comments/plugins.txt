@@ -1,0 +1,11 @@
+# Controller plugins for the 2.440 LTS line
+configuration-as-code:1775.v810dc950b_514
+
+jackson2-api:2.16.1-373.ve709c6871598 # pulled in by the kubernetes plugin
+workflow-cps:3867.v535458ce43fd
+pipeline-stage-view:2.34 # stage UI
+#matrix-project:822.v01b_8c85d16d2
+# credentials stay on the versions the vault plugin was tested with
+credentials-binding:657.v2b_19db_7d6e6d     # renovate:ignore
+
+plain-credentials:179.vc5cb_98f6db_38 # renovate:ignore

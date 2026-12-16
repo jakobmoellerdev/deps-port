@@ -208,30 +208,29 @@ func TestEdits(t *testing.T) {
 	}
 }
 
-// additionalFixture holds additional_dependencies as written in real configurations: Renovate's
-// documented examples (actionlint's go-shellcheck, mirrors-prettier's plugins, black's
-// requests), airflow's flow sequences of quoted specs and scoped npm packages, and the forms
-// that are skipped.
+// additionalFixture holds additional_dependencies in the forms real configurations use: Go
+// tools of a golang hook, npm packages (scoped or not) of a node hook, airflow's flow
+// sequences of quoted specs and scoped npm packages, and the forms that are skipped.
 const additionalFixture = `repos:
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.7
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.1.6
     hooks:
-      - id: actionlint
-        language: golang # means renovate will also update additional_dependencies
+      - id: golangci-lint
+        language: golang
         additional_dependencies:
-          - "github.com/wasilibs/go-shellcheck/cmd/shellcheck@v0.11.1"
-          - mvdan.cc/sh/v3/cmd/shfmt@latest
+          - "golang.org/x/tools/cmd/goimports@v0.33.0"
+          - mvdan.cc/gofumpt@latest
           - github.com/x/y
           - ./tools@v1.0.0
-  - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: v3.1.0
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v0.6.1
     hooks:
-      - id: prettier
+      - id: biome-check
         language: node
         additional_dependencies:
-          - '@trivago/prettier-plugin-sort-imports@^5.2.2'
-          - prettier@^3.6.2
-          - prettier-plugin-svelte
+          - '@biomejs/biome@^1.9.4'
+          - typescript@^5.8.3
+          - eslint-plugin-vue
           - "esbuild@\u0030.21.5"
   - repo: local
     hooks:
@@ -262,15 +261,15 @@ func TestExtractAdditionalDependencies(t *testing.T) {
 	}
 	type want struct{ depType, name, datasource, version, rng, ref, skip string }
 	wants := []want{
-		{DepTypeRepository, "rhysd/actionlint", "git-tags", "v1.7.7", "", "v1.7.7", ""},
-		{DepTypeGolang, "github.com/wasilibs/go-shellcheck/cmd/shellcheck", "go", "v0.11.1", "", "v0.11.1", ""},
-		{DepTypeGolang, "mvdan.cc/sh/v3/cmd/shfmt", "go", "latest", "", "latest", ""},
+		{DepTypeRepository, "golangci/golangci-lint", "git-tags", "v2.1.6", "", "v2.1.6", ""},
+		{DepTypeGolang, "golang.org/x/tools/cmd/goimports", "go", "v0.33.0", "", "v0.33.0", ""},
+		{DepTypeGolang, "mvdan.cc/gofumpt", "go", "latest", "", "latest", ""},
 		{DepTypeGolang, "github.com/x/y", "go", "", "", "", SkipNoVersion},
 		{DepTypeGolang, "./tools", "go", "", "", "", SkipModulePath},
-		{DepTypeRepository, "pre-commit/mirrors-prettier", "git-tags", "v3.1.0", "", "v3.1.0", ""},
-		{DepTypeNode, "@trivago/prettier-plugin-sort-imports", "npm", "5.2.2", "^5.2.2", "^5.2.2", ""},
-		{DepTypeNode, "prettier", "npm", "3.6.2", "^3.6.2", "^3.6.2", ""},
-		{DepTypeNode, "prettier-plugin-svelte", "npm", "", "", "", SkipNoVersion},
+		{DepTypeRepository, "biomejs/pre-commit", "git-tags", "v0.6.1", "", "v0.6.1", ""},
+		{DepTypeNode, "@biomejs/biome", "npm", "1.9.4", "^1.9.4", "^1.9.4", ""},
+		{DepTypeNode, "typescript", "npm", "5.8.3", "^5.8.3", "^5.8.3", ""},
+		{DepTypeNode, "eslint-plugin-vue", "npm", "", "", "", SkipNoVersion},
 		{DepTypeNode, "esbuild", "npm", "", "", "", skipLocateValue},
 		{DepTypeRepository, "local", "git-tags", "", "", "", "local repository"},
 		{DepTypeNode, "promptfoo", "npm", "0.121.17", "0.121.17", "0.121.17", ""},
@@ -302,8 +301,8 @@ func TestExtractAdditionalDependencies(t *testing.T) {
 		u        dep.Update
 		old, new string
 	}{
-		{"golang", dep.Update{Dep: deps[1], NewVersion: "v0.12.0"}, "shellcheck@v0.11.1", "shellcheck@v0.12.0"},
-		{"node scoped", dep.Update{Dep: deps[6], NewVersion: "6.0.0"}, "imports@^5.2.2", "imports@^6.0.0"},
+		{"golang", dep.Update{Dep: deps[1], NewVersion: "v0.34.0"}, "goimports@v0.33.0", "goimports@v0.34.0"},
+		{"node scoped", dep.Update{Dep: deps[6], NewVersion: "2.0.0"}, "biome@^1.9.4", "biome@^2.0.0"},
 		{"node exact in flow", dep.Update{Dep: deps[11], NewVersion: "0.122.0"}, "'promptfoo@0.121.17'", "'promptfoo@0.122.0'"},
 		{"python pin", dep.Update{Dep: deps[16], NewVersion: "26.3.1"}, "'black==26.1.0'", "'black==26.3.1'"},
 		{"python range", dep.Update{Dep: deps[14], NewVersion: "15.0.0", RangeStrategy: "replace"}, `"rich>=13.6.0"`, `"rich>=15.0.0"`},
@@ -338,15 +337,15 @@ func TestRanges(t *testing.T) {
 		v    string
 		want bool
 	}{
-		{node, "3.9.0", true}, {node, "4.0.0", false}, {node, "x", false},
+		{node, "5.9.0", true}, {node, "6.0.0", false}, {node, "x", false},
 		{py, "14.0.0", true}, {py, "13.0.0", false},
-		{golang, "v0.12.0", false},
+		{golang, "v0.34.0", false},
 	} {
 		if got := m.InRange(tt.d, tt.v); got != tt.want {
 			t.Errorf("InRange(%s, %s) = %v, want %v", tt.d.Name, tt.v, got, tt.want)
 		}
 	}
-	if got, ok := m.NewRange(node, "4.1.0", "widen"); !ok || got != "^3.6.2 || ^4.1.0" {
+	if got, ok := m.NewRange(node, "6.1.0", "widen"); !ok || got != "^5.8.3 || ^6.1.0" {
 		t.Errorf("node NewRange = %q, %v", got, ok)
 	}
 	if got, ok := m.NewRange(py, "15.0.0", "pin"); !ok || got != "==15.0.0" {

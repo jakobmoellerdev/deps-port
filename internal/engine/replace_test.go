@@ -37,14 +37,23 @@ func (movedImages) Digest(_ context.Context, d dep.Dep, v string) (string, error
 	return imageDigest(d.Name, v), nil
 }
 
-// TestReplacements resolves and builds replacement updates: built-in registry moves and npm
-// renames, rule replacements with and without a version and by prefix, a digest-pinned image
-// re-pinned to the new name's digest, Helm values images with and without a registry key,
-// and the replacements that do not apply: a missing version (a rule's skips the dep, a
-// built-in one leaves it to its usual updates), replacements: false and an ignore by update
-// type. `updates` lists do not stop replacements. A replacement's usual updates are kept as
-// Declined.
+// TestReplacements resolves and builds replacement updates: rule replacements with and
+// without a version and by prefix (registry moves, npm and action renames), a digest-pinned
+// image re-pinned to the new name's digest, Helm values images with and without a registry
+// key, and the replacements that do not apply: a missing version skips the dep, an ignore by
+// update type leaves every dep to its usual updates. `updates` lists do not stop
+// replacements. A replacement's usual updates are kept as Declined.
 func TestReplacements(t *testing.T) {
+	// moves are the rules for the registry move, the npm rename and the action rename.
+	const moves = `  - names: ['k8s.gcr.io/**']
+    replacementPrefix: k8s.gcr.io/
+    replacementName: registry.k8s.io/
+  - names: [jade]
+    replacementName: pug
+    replacementVersion: 2.0.0
+  - names: [google-github-actions/release-please-action]
+    replacementName: googleapis/release-please-action
+`
 	pinned := "k8s.gcr.io/etcd:3.5.0@" + imageDigest("k8s.gcr.io/etcd", "3.5.0")
 	files := map[string]string{
 		"Dockerfile":               "FROM k8s.gcr.io/pause:3.9\nFROM docker.io/library/alpine:3.20\nFROM quay.io/old/app:1.0\n",
@@ -71,10 +80,10 @@ func TestReplacements(t *testing.T) {
 		want    []want
 	}{
 		{
-			name: "built-in and rule replacements",
+			name: "rule replacements",
 			cfg: `rangeStrategy: bump
 rules:
-  - names: [request]
+` + moves + `  - names: [request]
     replacementName: got
     replacementVersion: 12.0.0
     allowedUpdateTypes: [patch]
@@ -97,7 +106,7 @@ rules:
 				"jade":             "replacement pug@2.0.0",
 				"request":          "replacement got@12.0.0",
 				"left-pad":         "patch 1.3.1",
-				"cucumber":         "minor 6.1.0", // built-in, but @cucumber/cucumber has no 7.0.0 here
+				"cucumber":         "minor 6.1.0",
 				"google-github-actions/release-please-action": "replacement googleapis/release-please-action@v4",
 				"example.com/old": "replacement example.com/new@v2.0.0",
 			},
@@ -117,7 +126,7 @@ rules:
 		},
 		{
 			name: "missing version of a rule's replacement",
-			cfg:  "rules: [{names: [request], replacementName: got, replacementVersion: 13.0.0}]\n",
+			cfg:  "rules:\n" + moves + "  - {names: [request], replacementName: got, replacementVersion: 13.0.0}\n",
 			updates: map[string]string{"jade": "replacement pug@2.0.0", "left-pad": "patch 1.3.1", "cucumber": "minor 6.1.0",
 				"k8s.gcr.io/pause": "replacement registry.k8s.io/pause@3.9",
 				"k8s.gcr.io/etcd":  "replacement registry.k8s.io/etcd@3.5.0@" + dep.ShortDigest(imageDigest("registry.k8s.io/etcd", "3.5.0")),
@@ -129,11 +138,10 @@ rules:
 			looked:  []string{"alpine", "quay.io/old/app"},
 		},
 		{
-			name: "replacements off and replacement ignored",
-			cfg: `builtins: {replacements: false}
-rangeStrategy: bump
+			name: "replacements ignored",
+			cfg: `rangeStrategy: bump
 rules:
-  - names: [request]
+` + moves + `  - names: [request]
     replacementName: got
   - updateTypes: [replacement]
     ignore: true

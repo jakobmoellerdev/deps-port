@@ -46,24 +46,26 @@ func TestParseMavenRange(t *testing.T) {
 	}
 }
 
-// TestMavenRangeExtend follows Renovate's maven versioning getNewValue tests.
+// TestMavenRangeExtend: a range moves to admit a version above it at the precision of its
+// bounds; a one-step range [N,N+1) (or [N,N+1-alpha), which also shuts out N+1's prereleases)
+// moves both bounds; an inclusive upper bound becomes the version; an open one moves past it.
 func TestMavenRangeExtend(t *testing.T) {
 	for _, tc := range []struct{ in, v, want string }{
-		{"[1.0]", "1.1", "[1.1]"},
-		{"[1,2)", "4.3.2", "[4,5)"},
-		{"[1,2-alpha)", "4.3.2", "[4,5-alpha)"},
-		{"[1.0,2.0)", "2.5.1", "[1.0,2.6)"},
-		{"[1.2.3,1.2.4)", "1.2.5", "[1.2.5,1.2.6)"},
-		{"[1.0.0,1.2.23]", "1.2.24", "[1.0.0,1.2.24]"},
-		{"[1.0.0,1.2.final]", "1.3.0", "[1.0.0,1.3.0]"},
-		{"(,1.0]", "2.0.0", "(,2.0]"},
-		{"(,1.0)", "1.0", "(,1.1)"},
-		{"(,1.0],[1.2,1.5)", "1.7", "(,1.0],[1.2,1.8)"},
-		{"[1.0,2.0)", "3.0-jre", "[1.0,3.1)"},
-		{"[1.0,2.0)", "1.5", ""},    // admitted
-		{"[1.0,)", "2.0", ""},       // admitted
-		{"[2.0,)", "1.0", "[1.0,)"}, // below the floor: the floor moves
-		{"[1.0,2.0)", "!", ""},
+		{"[2.5]", "2.7", "[2.7]"},
+		{"[3,4)", "6.1.8", "[6,7)"},
+		{"[3,4-alpha)", "6.1.8", "[6,7-alpha)"},
+		{"[3.0,4.0)", "4.3.2", "[3.0,4.4)"},
+		{"[2.4.6,2.4.7)", "2.4.9", "[2.4.9,2.4.10)"},
+		{"[2.0.0,2.4.17]", "2.4.18", "[2.0.0,2.4.18]"},
+		{"[2.0.0,2.4.final]", "2.6.0", "[2.0.0,2.6.0]"},
+		{"(,3.0]", "5.0.0", "(,5.0]"},
+		{"(,3.0)", "3.0", "(,3.1)"},
+		{"(,3.0],[3.2,3.5)", "3.7", "(,3.0],[3.2,3.8)"},
+		{"[3.0,4.0)", "5.0-jre", "[3.0,5.1)"},
+		{"[3.0,4.0)", "3.5", ""},    // admitted
+		{"[3.0,)", "4.0", ""},       // admitted
+		{"[4.0,)", "3.0", "[3.0,)"}, // below the floor: the floor moves
+		{"[3.0,4.0)", "!", ""},
 	} {
 		r, err := ParseMavenRange(tc.in)
 		if err != nil {

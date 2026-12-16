@@ -64,10 +64,8 @@ type Policy struct {
 	Versioning     string // versioning scheme set by a rule, "" = the dep's own
 	ExtractVersion string // extractVersion set by a rule, "" = the dep's own
 	// ReplacementName is the package a replacement update moves the dep to (a rule's
-	// replacementName, or the built-in Replacement), "" = none; ReplacementVersion its version,
-	// "" = the current one.
+	// replacementName), "" = none; ReplacementVersion its version, "" = the current one.
 	ReplacementName, ReplacementVersion string
-	Replacement                         string // built-in replacement that set ReplacementName, "" = none or a rule
 	// PR buckets of separate: majors apart from minor/patch, one per major, minor apart from patch.
 	SeparateMajorMinor, SeparateMultipleMajor, SeparateMinorPatch bool
 	// AdditionalBranchPrefix is the additionalBranchPrefix template (ExpandBranchPrefix).
@@ -255,6 +253,15 @@ func (vc *vcache) pkgName(d *dep.Dep) string {
 		vc.pkg, vc.pkgOK = packageName(d), true
 	}
 	return vc.pkg
+}
+
+// packageName is the name Renovate's package rules see: Dep.Name, but for a helm chart from
+// an OCI registry the full reference without the scheme (ghcr.io/org/charts/cilium).
+func packageName(d *dep.Dep) string {
+	if repo, ok := strings.CutPrefix(d.Source, "oci://"); ok && d.Manager == "helm" {
+		return strings.TrimSuffix(repo, "/") + "/" + d.Name
+	}
+	return d.Name
 }
 
 // bits returns d's manager and dep type filters, looked up at most once per dep.
@@ -562,11 +569,6 @@ func (c *Config) policy(d dep.Dep, kind dep.UpdateType, age time.Duration) Polic
 		}
 	}
 	var vc vcache
-	if c.ReplacementsEnabled() {
-		if rp := c.replacementOf(d, &vc); rp != nil {
-			p.Replacement, p.ReplacementName, p.ReplacementVersion = rp.Name, rp.NewName(vc.pkgName(&d)), rp.Version
-		}
-	}
 	switch {
 	case defaultIgnored[d.DepType]:
 		p.Ignore, p.IgnoredByDefault = true, true
@@ -589,7 +591,7 @@ func (c *Config) policy(d dep.Dep, kind dep.UpdateType, age time.Duration) Polic
 				if r.ReplacementPrefix != "" {
 					to += name[len(r.ReplacementPrefix):]
 				}
-				p.Replacement, p.ReplacementName, p.ReplacementVersion = "", to, r.ReplacementVersion
+				p.ReplacementName, p.ReplacementVersion = to, r.ReplacementVersion
 			}
 		}
 		if r.Ignore != nil {

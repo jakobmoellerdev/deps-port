@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/urfave/cli/v3"
+	"golang.org/x/mod/semver"
 
 	"github.com/open-component-model/deps/internal/docgen"
 
@@ -42,7 +43,7 @@ func loadConfig(ctx context.Context, o *rootOpts, root string, info platform.Inf
 		}
 		return cfg, err
 	}
-	res, err := renovate.Load(ctx, root, o.config, renovateFetcher(root, info, client, auth, gh))
+	res, err := renovate.Load(ctx, root, o.config, renovateFetcher(root, info, client, auth, gh), renovatePresets(client))
 	if err != nil {
 		return nil, err
 	}
@@ -61,16 +62,33 @@ func loadConfig(ctx context.Context, o *rootOpts, root string, info platform.Inf
 // translated into a .deps.yaml document, as loadConfig translates the checkout's
 // (useBaseBranchConfig with --renovate).
 func renovateReader(info platform.Info, client *http.Client, auth *httpx.Auth, gh *githubapi.Client) func(ctx context.Context, dir, path string) ([]byte, error) {
+	presets := renovatePresets(client) // read once for every base branch
 	return func(ctx context.Context, dir, path string) ([]byte, error) {
 		if _, err := os.Stat(path); err != nil {
 			return nil, err
 		}
-		res, err := renovate.Load(ctx, dir, path, renovateFetcher(dir, info, client, auth, gh))
+		res, err := renovate.Load(ctx, dir, path, renovateFetcher(dir, info, client, auth, gh), presets)
 		if err != nil {
 			return nil, err
 		}
 		return res.YAML, nil
 	}
+}
+
+// renovatePresets returns the source of Renovate's built-in presets, which deps reads at run
+// time instead of compiling them in (they are AGPL-3.0-only, see third_party/renovate):
+// $DEPS_RENOVATE_PRESETS (a file or URL), else renovate.PresetsFile in deps' repository at this
+// binary's release tag, or at main for a build without one.
+func renovatePresets(client *http.Client) *renovate.Presets {
+	src := os.Getenv(renovate.PresetsEnv)
+	if src == "" {
+		ref := "main"
+		if semver.IsValid(version) {
+			ref = version
+		}
+		src = renovate.PresetsURL(ref)
+	}
+	return &renovate.Presets{Source: src, Client: client}
 }
 
 // renovateFetcher fetches remote presets; the forge of local> presets is info, else
@@ -101,7 +119,7 @@ func loadRenovate(ctx context.Context, root, path string, concurrency int) (*ren
 	info, _ := platform.FromEnv(os.Getenv)
 	auth := httpx.NewAuth(info, envToken(), os.Getenv, ghToken())
 	gh := githubapi.New(client, auth, httpx.NewLimits(concurrency).Default)
-	return renovate.Load(ctx, root, path, renovateFetcher(root, info, client, auth, gh))
+	return renovate.Load(ctx, root, path, renovateFetcher(root, info, client, auth, gh), renovatePresets(client))
 }
 
 // printNotes prints the translation notes of res to w, "warn    <setting>: <msg>", and with

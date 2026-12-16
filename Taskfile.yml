@@ -69,11 +69,20 @@ tasks:
     cmds:
       - go run ./cmd/deps docs --out docs/reference --schema deps.schema.json --action action.yml
 
-  replacements:update:
-    desc: Refresh internal/config/renovate-replacements.json from Renovate's main branch and regenerate the built-in replacements
+  presets:update:
+    desc: Regenerate third_party/renovate/presets.json (Renovate's built-in presets, AGPL-3.0-only; see its README) from Renovate at RENOVATE_REF
+    vars:
+      RENOVATE_REF: '{{.RENOVATE_REF | default "432153f71f127c9258d0174447a89fb3c3d23d03"}}'
     cmds:
-      - curl -fsSL https://raw.githubusercontent.com/renovatebot/renovate/main/lib/data/replacements.json -o internal/config/renovate-replacements.json
-      - go generate ./internal/config
+      - |
+        set -eu
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        git -C "$tmp" init -q
+        git -C "$tmp" fetch -q --depth 1 https://github.com/renovatebot/renovate.git {{.RENOVATE_REF}}
+        git -C "$tmp" checkout -q FETCH_HEAD
+        node --experimental-strip-types --no-warnings third_party/renovate/extract-presets.mjs "$tmp" > third_party/renovate/presets.json
+        echo "update the commit and date in third_party/renovate/README.md" >&2
 
   docs:check:
     desc: Fail if docs/reference or deps.schema.json differ from what `task docs` generates

@@ -481,7 +481,7 @@ scalaVersion := "2.13.+"
 		{name: "a:range", version: "1.0", rng: "[1.0,2.0)", in: "1.9.9", out: "2.0", newVersion: "2.5.1", want: `"[1.0,2.6)"`},
 		{name: "a:ivy", version: "1.0", rng: "]1.0,2.0[", in: "1.0.1", out: "1.0", newVersion: "2.5.1", want: `"]1.0,2.6["`},
 		{name: "a:open", version: "1.5", rng: "[1.5,)", in: "99", out: "1.4"},
-		{name: "a:step", version: "1", rng: "[1,2)", in: "1.5", out: "2.0", newVersion: "4.3.2", want: `"[4,5)"`},
+		{name: "a:step", version: "1", rng: "[1,2)", in: "1.5", out: "2.0", newVersion: "6.1.8", want: `"[6,7)"`},
 		{name: "a:sub", version: "1.2", rng: "1.2.+", in: "1.2.9", out: "1.20.0", newVersion: "1.3.0"},
 		{name: "a:exact", version: "1.0", newVersion: "1.1", want: `"[1.1]"`},
 		{name: "a:latest", version: "latest.integration", skip: skipLatest},

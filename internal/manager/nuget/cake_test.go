@@ -102,22 +102,22 @@ func TestCakeFixtures(t *testing.T) {
 }
 
 func TestCakeExtract(t *testing.T) {
-	// Renovate's cake fixture (lib/modules/manager/cake/__fixtures__/build.cake) and more.
-	src := `foo
-#addin nuget:?package=Foo.Foo
-#addin "nuget:?package=Bim.Bim&version=6.6.6"
-#tool nuget:https://example.com?package=Bar.Bar&version=2.2.2
-#tool nuget:https://example.com/feed/v3/?package=Cake.Git&version=2.2.3
-#tool nuget:https://example.com/feed/v3/index.json?package=Cake.MinVer&version=2.2.4
-#module nuget:file:///tmp/?package=Baz.Baz&version=3.3.3
-#load nuget:?package=Cake.7zip&version=1.0.3
-#l nuget:?package=Cake.asciidoctorj&version=1.0.0
-// #module nuget:?package=Qux.Qux&version=4.4.4
+	// Directive forms, sources, comments, then edge cases of the URI and of C# lexing.
+	src := `var configuration = Argument("configuration", "Release");
 /*
-#module nuget:?package=Quux.Quux&version=5.5.5
+#tool nuget:?package=xunit.runner.console&version=2.6.6
 */
-bar
-#module nuget:foobar!@#
+#addin nuget:?package=Cake.Npm
+#addin "nuget:?package=Cake.Docker&version=1.3.0"
+#tool nuget:https://feed.contoso.test?package=ReportGenerator&version=5.2.0
+#tool nuget:https://feed.contoso.test/nuget/v3/?package=OpenCover&version=4.7.1221
+#tool nuget:https://feed.contoso.test/nuget/v3/index.json?package=NUnit.ConsoleRunner&version=3.16.3
+// #addin nuget:?package=Cake.Slack&version=2.0.0
+#module nuget:file:///opt/feed/?package=Cake.BuildSystems.Module&version=7.0.0
+#load nuget:?package=Cake.Recipe&version=3.1.1
+#l nuget:?package=Cake.Issues.Recipe&version=4.0.0
+#tool nuget:%%no-query
+Task("Default");
   #addin	nuget:?PACKAGE=Indented&Version=1.2&include=./**/*.dll   // trailing comment
 #addin "nuget:?package=Unclosed&version=1.0.0
 #addin "nuget:?package=Trailing&version=1.0.0" x
@@ -146,14 +146,14 @@ var r = """
 	deps := cakeFiles(t, "build.cake", src)["build.cake"]
 	type want struct{ depType, name, version, rng, source, skip string }
 	wants := []want{
-		{DepTypeAddin, "Foo.Foo", "", "", "", skipNoVersion},
-		{DepTypeAddin, "Bim.Bim", "6.6.6", "", "", ""},
-		{DepTypeTool, "Bar.Bar", "2.2.2", "", "https://example.com", ""},
-		{DepTypeTool, "Cake.Git", "2.2.3", "", "https://example.com/feed/v3/", ""},
-		{DepTypeTool, "Cake.MinVer", "2.2.4", "", "https://example.com/feed/v3/index.json", ""},
-		{DepTypeModule, "Baz.Baz", "3.3.3", "", "", skipCakeSource},
-		{DepTypeLoad, "Cake.7zip", "1.0.3", "", "", ""},
-		{DepTypeLoad, "Cake.asciidoctorj", "1.0.0", "", "", ""},
+		{DepTypeAddin, "Cake.Npm", "", "", "", skipNoVersion},
+		{DepTypeAddin, "Cake.Docker", "1.3.0", "", "", ""},
+		{DepTypeTool, "ReportGenerator", "5.2.0", "", "https://feed.contoso.test", ""},
+		{DepTypeTool, "OpenCover", "4.7.1221", "", "https://feed.contoso.test/nuget/v3/", ""},
+		{DepTypeTool, "NUnit.ConsoleRunner", "3.16.3", "", "https://feed.contoso.test/nuget/v3/index.json", ""},
+		{DepTypeModule, "Cake.BuildSystems.Module", "7.0.0", "", "", skipCakeSource},
+		{DepTypeLoad, "Cake.Recipe", "3.1.1", "", "", ""},
+		{DepTypeLoad, "Cake.Issues.Recipe", "4.0.0", "", "", ""},
 		{DepTypeAddin, "Indented", "1.2", "", "", ""},
 		{DepTypeAddin, "Escaped", "1.0.0+meta", "", "", skipLocate},
 		{DepTypeAddin, "Float", "1", "1.*", "", ""},
@@ -188,29 +188,26 @@ var r = """
 }
 
 func TestCakeInstallTools(t *testing.T) {
-	// Renovate's cake specs: a .NET single file build (Cake.Sdk) installing tools.
-	src := `#:sdk Cake.Sdk
+	// A .NET file-based build (Cake.Sdk) installing tools by call instead of directive.
+	src := `#:sdk Cake.Sdk@5.0.0
 
-// Install single tool
-InstallTool("dotnet:https://api.nuget.org/v3/index.json?package=SingleTool.Install.First&version=1.0.0");
-InstallTool("dotnet:?package=SingleTool.Install.Second&version=1.2.0");
+var target = Argument("target", "Pack");
 
-// Install multiple tools at once
+// from the internal feed and from nuget.org
+InstallTool("dotnet:https://nuget.contoso.test/v3/index.json?package=dotnet-reportgenerator-globaltool&version=5.3.8");
+InstallTool("dotnet:?package=GitVersion.Tool&version=5.12.0");
 InstallTools(
-    "dotnet:https://api.nuget.org/v3/index.json?package=MultipleTools.Install.First&version=2.0.0",
-    "dotnet:?package=MultipleTools.Install.Second&version=2.1.1" // a comment
-    /* "dotnet:?package=Commented&version=1.0.0" */
+    "dotnet:?package=dotnet-sonarscanner&version=6.2.0", // static analysis
+    /* "dotnet:?package=Disabled.Tool&version=0.1.0", */
+    "dotnet:https://nuget.contoso.test/v3/index.json?package=Contoso.Signing&version=2.4.1"
 );
+InstallTools("dotnet:?package=dotnet-format&version=5.1.250801", "dotnet:not a uri",
+    @"dotnet:?package=Verbatim.Skipped&version=1.0.0",
+    "dotnet:?package=Escaped.Skipped&version=2.0.\u0030");
 
-InstallTools(
-  "dotnet:bad uri",
-  "dotnet:?package=Good.Tool&version=1.2.3",
-  @"dotnet:?package=Verbatim&version=1.0.0",
-  "dotnet:?package=Escaped&version=1.0.0\u0030"
-);
-context.InstallTool(new Uri("nuget:?package=Nested&version=3.0.0"));
-var installTools = "dotnet:?Should.Not.Match&version=1.0.0";
-NotInstallTool("dotnet:?package=Other&version=1.0.0");
+Context.InstallTool(new Uri("nuget:?package=NuGet.CommandLine&version=6.11.1"));
+var installTools = "dotnet:?package=Plain.String&version=1.0.0";
+MyInstallTool("dotnet:?package=Other.Call&version=1.0.0");
 InstallTool;
 InstallTool(
 `
@@ -220,12 +217,12 @@ InstallTool(
 		line                  int
 	}
 	wants := []want{
-		{"SingleTool.Install.First", "1.0.0", "https://api.nuget.org/v3/index.json", 4},
-		{"SingleTool.Install.Second", "1.2.0", "", 5},
-		{"MultipleTools.Install.First", "2.0.0", "https://api.nuget.org/v3/index.json", 9},
-		{"MultipleTools.Install.Second", "2.1.1", "", 10},
-		{"Good.Tool", "1.2.3", "", 16},
-		{"Nested", "3.0.0", "", 20},
+		{"dotnet-reportgenerator-globaltool", "5.3.8", "https://nuget.contoso.test/v3/index.json", 6},
+		{"GitVersion.Tool", "5.12.0", "", 7},
+		{"dotnet-sonarscanner", "6.2.0", "", 9},
+		{"Contoso.Signing", "2.4.1", "https://nuget.contoso.test/v3/index.json", 11},
+		{"dotnet-format", "5.1.250801", "", 13},
+		{"NuGet.CommandLine", "6.11.1", "", 17},
 	}
 	if len(deps) != len(wants) {
 		t.Fatalf("got %d deps, want %d: %+v", len(deps), len(wants), deps)

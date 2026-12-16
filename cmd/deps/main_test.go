@@ -19,6 +19,7 @@ import (
 
 	"github.com/open-component-model/deps/internal/config"
 	"github.com/open-component-model/deps/internal/httpx"
+	"github.com/open-component-model/deps/internal/renovate"
 )
 
 const (
@@ -26,6 +27,21 @@ const (
 	sha701 = "3d3c42e5aac5ba805825da76410c181273ba90b1"
 	head0  = "0000000000000000000000000000000000000001"
 )
+
+// presetsFile is the repository's copy of Renovate's built-in presets, which the tests read
+// instead of deps' repository on GitHub (TestMain and cleanEnv set renovate.PresetsEnv to it).
+var presetsFile string
+
+func TestMain(m *testing.M) {
+	var err error
+	if presetsFile, err = filepath.Abs(filepath.Join("..", "..", renovate.PresetsFile)); err != nil {
+		panic(err)
+	}
+	if err := os.Setenv(renovate.PresetsEnv, presetsFile); err != nil {
+		panic(err)
+	}
+	os.Exit(m.Run())
+}
 
 const workflow = `on: push
 jobs:
@@ -207,6 +223,7 @@ func cleanEnv(t *testing.T) {
 			t.Setenv(k, "")
 		}
 	}
+	t.Setenv(renovate.PresetsEnv, presetsFile)
 	t.Setenv("GOPROXY", "https://proxy.test")
 	ghToken = func() httpx.AuthOption { return func(*httpx.Auth) {} } // never the developer's GitHub CLI login
 	t.Cleanup(func() { ghToken = httpx.WithGHToken })

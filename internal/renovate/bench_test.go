@@ -16,10 +16,10 @@ func benchLoad(b *testing.B, src string) {
 	if err := os.WriteFile(filepath.Join(dir, "renovate.json"), []byte(src), 0o600); err != nil {
 		b.Fatal(err)
 	}
-	ctx := b.Context()
+	ctx, presets := b.Context(), testPresets(b, nil)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := Load(ctx, dir, "", nil); err != nil {
+		if _, err := Load(ctx, dir, "", nil, presets); err != nil {
 			b.Fatal(err)
 		}
 	}

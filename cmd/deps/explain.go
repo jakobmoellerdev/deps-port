@@ -211,9 +211,6 @@ func writeTrace(w io.Writer, cfg *config.Config, t engine.Trace) {
 	if t.Policy.Registry != "" {
 		line("builtin", "registry %s -> group %q", t.Policy.Registry, t.Policy.Registry)
 	}
-	if t.Policy.Replacement != "" {
-		line("builtin", "replacement %s -> %s", t.Policy.Replacement, t.Policy.ReplacementName)
-	}
 	// Rules with updateTypes that applied to the updates, after the pre-policy rules, and the
 	// per-type policies they produced (once per type).
 	type kindRule struct {
@@ -233,7 +230,7 @@ func writeTrace(w io.Writer, cfg *config.Config, t engine.Trace) {
 			kindPolicies = append(kindPolicies, tu.Policy)
 		}
 	}
-	if len(t.Rules) == 0 && len(kindRules) == 0 && t.Policy.Monorepo == "" && t.Policy.Toolchain == "" && t.Policy.Registry == "" && t.Policy.Replacement == "" {
+	if len(t.Rules) == 0 && len(kindRules) == 0 && t.Policy.Monorepo == "" && t.Policy.Toolchain == "" && t.Policy.Registry == "" {
 		line("rules", "none")
 	}
 	for i, r := range t.Rules {

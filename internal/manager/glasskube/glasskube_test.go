@@ -111,50 +111,50 @@ const (
 	defaultRepo = `apiVersion: packages.glasskube.dev/v1alpha1
 kind: PackageRepository
 metadata:
+  name: glasskube
   annotations:
     packages.glasskube.dev/default-repository: "true"
-  name: glasskube
 spec:
   url: https://packages.dl.glasskube.dev/packages
 `
 	namedPackage = `apiVersion: packages.glasskube.dev/v1alpha1
 kind: ClusterPackage
 metadata:
-  name: argo-cd
+  name: cert-manager
 spec:
   packageInfo:
-    name: argo-cd
+    name: cert-manager
+    version: v1.16.3+1
     repositoryName: glasskube
-    version: v2.11.7+1
 `
 )
 
-// The cases of Renovate's extract.spec.ts, and the repository precedence.
+// TestRepositories: how a package finds its PackageRepository, and the repository precedence.
 func TestRepositories(t *testing.T) {
 	const pub = "https://packages.dl.glasskube.dev/packages"
 	m := New()
-	// A package without a matching repository is skipped (Renovate's unknown-registry).
-	check(t, run(t, m, map[string]string{"package.yaml": namedPackage}), []want{
-		{"package.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", "", "unknown PackageRepository glasskube", 9},
+	// A package without a matching repository is skipped.
+	check(t, run(t, m, map[string]string{"cert-manager.yaml": namedPackage}), []want{
+		{"cert-manager.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", "", "unknown PackageRepository glasskube", 8},
 	})
 	// The repository of another file; Link forgot the earlier run's files.
-	check(t, run(t, m, map[string]string{"package.yaml": namedPackage, "repo.yaml": defaultRepo}), []want{
-		{"package.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", pub, "", 9},
+	check(t, run(t, m, map[string]string{"cert-manager.yaml": namedPackage, "repositories.yaml": defaultRepo}), []want{
+		{"cert-manager.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", pub, "", 8},
 	})
-	check(t, run(t, m, map[string]string{"package.yaml": namedPackage}), []want{
-		{"package.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", "", "unknown PackageRepository glasskube", 9},
+	check(t, run(t, m, map[string]string{"cert-manager.yaml": namedPackage}), []want{
+		{"cert-manager.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", "", "unknown PackageRepository glasskube", 8},
 	})
 	// An empty or missing repositoryName uses the default repository.
 	check(t, run(t, m, map[string]string{
-		"package-with-empty-reponame.yaml":   strings.Replace(namedPackage, "repositoryName: glasskube", `repositoryName: ""`, 1),
-		"package-with-missing-reponame.yaml": strings.Replace(namedPackage, "    repositoryName: glasskube\n", "", 1),
-		"repo.yaml":                          defaultRepo,
+		"blank-repo-name.yaml": strings.Replace(namedPackage, "repositoryName: glasskube", `repositoryName: ""`, 1),
+		"no-repo-name.yaml":    strings.Replace(namedPackage, "    repositoryName: glasskube\n", "", 1),
+		"repositories.yaml":    defaultRepo,
 	}), []want{
-		{"package-with-empty-reponame.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", pub, "", 9},
-		{"package-with-missing-reponame.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", pub, "", 8},
+		{"blank-repo-name.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", pub, "", 8},
+		{"no-repo-name.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", pub, "", 8},
 	})
-	// Package and repository in one file (Renovate's package-and-repo.yaml); a namespaced
-	// Package; the first repository of a name, or the first default one, in path order wins.
+	// Package and repository in one file; a namespaced Package; the first repository of a
+	// name, or the first default one, in path order wins.
 	check(t, run(t, m, map[string]string{
 		"a/both.yaml": namedPackage + "---\n" + strings.Replace(defaultRepo, pub, "https://a.example/packages/", 1),
 		"b/dup.yml":   strings.Replace(defaultRepo, pub, "https://b.example/packages", 1),
@@ -178,9 +178,9 @@ spec:
 `,
 		"d/nodefault.yaml": strings.Replace(namedPackage, "    repositoryName: glasskube\n", "", 1),
 	}), []want{
-		{"a/both.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", "https://a.example/packages/", "", 9},
+		{"a/both.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", "https://a.example/packages/", "", 8},
 		{"c/ns.yaml", TypePackage, "shiori", "v1.7.4+1", "https://private.example/packages", "", 10},
-		{"d/nodefault.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", "https://a.example/packages/", "", 8},
+		{"d/nodefault.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", "https://a.example/packages/", "", 8},
 	})
 }
 
@@ -189,7 +189,7 @@ func TestNoDefaultRepository(t *testing.T) {
 		"p.yaml": strings.Replace(namedPackage, "    repositoryName: glasskube\n", "", 1),
 		"r.yaml": strings.Replace(defaultRepo, `"true"`, `"false"`, 1),
 	}), []want{
-		{"p.yaml", TypeClusterPackage, "argo-cd", "v2.11.7+1", "", "no default PackageRepository", 8},
+		{"p.yaml", TypeClusterPackage, "cert-manager", "v1.16.3+1", "", "no default PackageRepository", 8},
 	})
 }
 

@@ -6,8 +6,9 @@ import (
 	"github.com/open-component-model/deps/internal/dep"
 )
 
-// The expectations follow Renovate's nixpkgs versioning
-// (lib/modules/versioning/nixpkgs/index.spec.ts).
+// The branch names follow the channel and release branch naming of github.com/NixOS/nixpkgs:
+// nixos-YY.MM with its -small and -aarch64 variants, nixpkgs-YY.MM-darwin, release-YY.MM and
+// the unstable channels.
 
 func TestNixpkgsScheme(t *testing.T) {
 	s := get(t, Nixpkgs)

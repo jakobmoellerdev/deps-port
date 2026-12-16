@@ -59,7 +59,8 @@ func TestMatch(t *testing.T) {
 
 // TestExtractFixtures reads librecores/librecores-ci-jenkins-server's plugins.txt, the head of
 // base2Services/jenkins-distribution's plugins.yaml, Ableton/ansible-role-jenkins-jcasc's
-// molecule plugins.yaml and Renovate's jenkins manager fixtures.
+// molecule plugins.yaml, a plugins.txt with comments and ignore markers and a plugins.yaml with
+// an entry per skip reason.
 func TestExtractFixtures(t *testing.T) {
 	for file, want := range map[string]string{
 		"testdata/librecores/plugins.txt": `1 ansicolor 0.5.2
@@ -112,21 +113,21 @@ func TestExtractFixtures(t *testing.T) {
 		"testdata/ableton/plugins.yaml": `3 configuration-as-code  skip="no version"
 6 sidebar-link 2.5.0
 `,
-		"testdata/renovate/plugins.txt": `1 email-ext 1.2.3
-3 apache-httpcomponents-client-4-api 4.4.10-2.0
-4 authentication-tokens 1.2
-5 blueocean 1.21.0
-11 git 4.2.0 skip="ignored"
-12 git-client 3.3.1 skip="ignored"
+		"testdata/comments/plugins.txt": `2 configuration-as-code 1775.v810dc950b_514
+4 jackson2-api 2.16.1-373.ve709c6871598
+5 workflow-cps 3867.v535458ce43fd
+6 pipeline-stage-view 2.34
+9 credentials-binding 657.v2b_19db_7d6e6d skip="ignored"
+11 plain-credentials 179.vc5cb_98f6db_38 skip="ignored"
 `,
-		"testdata/renovate/plugins.yaml": `4 git latest skip="unsupported version"
-7 job-import-plugin 2.10
-10 invalid-version-plugin 2.10 skip="invalid version"
-13 ignore-plugin 2.10 skip="ignored"
-16 docker  skip="no version"
-19 cloudbees-bitbucket-branch-source experimental skip="unsupported version"
-20 script-security  skip="download url"
-26 workflow-step-api 2.19-rc289.d09828a05a74 skip="unsupported version"
+		"testdata/skip-reasons/plugins.yaml": `5 matrix-auth 3.2.2
+8 role-strategy latest skip="unsupported version"
+11 ssh-agent 1.20 skip="invalid version"
+14 timestamper experimental skip="unsupported version"
+15 ws-cleanup  skip="no version"
+20 build-timeout 1.32 skip="ignored"
+21 github-checks  skip="download url"
+27 pipeline-model-definition 2.2198.v41dd8ef6dd56-rc5432.0123456789ab skip="unsupported version"
 `,
 	} {
 		src, err := os.ReadFile(file)
@@ -143,18 +144,18 @@ func TestExtractText(t *testing.T) {
 	src := []byte("# comment\r\n" +
 		"  git:5.10.1\r\n" +
 		"latest-plugin:latest\n" +
-		"script-security:1.56:http://ftp-chi.osuosl.org/pub/jenkins/plugins/script-security/1.56/script-security.hpi\n" +
+		"badge:1.9.1:https://mirror.example.org/jenkins/plugins/badge/1.9.1/badge.hpi\n" +
 		"direct:https://example.com/direct.hpi\n" +
-		"workflow-step-api:incrementals;org.jenkins-ci.plugins.workflow;2.19-rc289.d09828a05a74\n" +
+		"pipeline-graph-view:incrementals;io.jenkins.plugins;318.v4a_b_9bf0b_8f5e-rc2077.abc123def456\n" +
 		"bare-name\n" +
 		"kept:1.0 # renovate: other\n" +
 		"pyup:2.0 #pyup: ignore # because\n" +
 		"last:3.0")
 	want := `2 git 5.10.1
 3 latest-plugin latest skip="unsupported version"
-4 script-security 1.56 skip="download url"
+4 badge 1.9.1 skip="download url"
 5 direct  skip="download url"
-6 workflow-step-api incrementals;org.jenkins-ci.plugins.workflow;2.19-rc289.d09828a05a74 skip="unsupported version"
+6 pipeline-graph-view incrementals;io.jenkins.plugins;318.v4a_b_9bf0b_8f5e-rc2077.abc123def456 skip="unsupported version"
 8 kept 1.0
 9 pyup 2.0 skip="ignored"
 10 last 3.0

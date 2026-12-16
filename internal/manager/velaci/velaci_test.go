@@ -64,19 +64,19 @@ func TestMatch(t *testing.T) {
 	}
 }
 
-// The source combines Renovate's velaci fixtures (stages, secrets with an origin) with a
-// variable reference and entries without images.
+// The source has stage steps (one image pinned by digest), plain steps with a template and a
+// variable reference, a service, an implicit secret and a secret with an origin image.
 func TestExtract(t *testing.T) {
 	src := []byte(`version: "1"
 stages:
-  go:
+  backend:
     steps:
-      - name: go
-        image: golang:1.13
-  node:
+      - name: unit
+        image: golang:1.24.3
+  frontend:
     steps:
-      - name: node
-        image: amd64/node:10.0.0@sha256:5082d4db78ee2d24f72b25eb75537f2e19c49f04a595378d1ae8814d6f2fbf28
+      - name: lint
+        image: arm64v8/node:22.11.0@sha256:70b526d347b3c8c29a4fbcf323f625a74bec1e1bcca99430e3aa3406c25fcd2a
 steps:
   - name: tmpl
     template:
@@ -87,17 +87,17 @@ services:
   - name: db
     image: postgres:18
 secrets:
-  - name: vault_token
+  - name: registry_password
   - origin:
-      name: private vault
-      image: target/secret-vault:v0.1.0
+      name: aws store
+      image: acme/vela-aws-secrets:v2.3.1
 `)
 	check(t, extract(t, src), 5, map[int]want{
 		0: {line: 16, depT: TypeImage, name: "${REGISTRY}/tool:1", skip: "variable reference"},
 		1: {line: 19, depT: TypeService, name: "postgres", version: "18"},
-		2: {line: 6, depT: TypeImage, name: "golang", version: "1.13"},
-		3: {line: 10, depT: TypeImage, name: "amd64/node", version: "10.0.0"},
-		4: {line: 24, depT: TypeSecret, name: "target/secret-vault", version: "v0.1.0"},
+		2: {line: 6, depT: TypeImage, name: "golang", version: "1.24.3"},
+		3: {line: 10, depT: TypeImage, name: "arm64v8/node", version: "22.11.0"},
+		4: {line: 24, depT: TypeSecret, name: "acme/vela-aws-secrets", version: "v2.3.1"},
 	})
 }
 

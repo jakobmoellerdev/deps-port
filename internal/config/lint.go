@@ -73,17 +73,25 @@ func yamlKey(f reflect.StructField) string {
 // looking at the repository: rules that set no apply field, match fields no dep can satisfy
 // together (a dep type no listed manager produces, a datasource no listed manager or dep type
 // uses), groups entries no policy group has (no rule sets the group, and no built-in group
-// rule applying has the name), and custom entries whose match is anchored to the whole file
-// although it can only match one line. Rules that match no dep of the repository are a
-// run-time finding (UnusedRules).
+// rule applying has the name), custom entries whose match is anchored to the whole file
+// although it can only match one line, and deprecated keys that are ignored
+// (builtins.replacements). Rules that match no dep of the repository are a run-time finding
+// (UnusedRules).
 func (c *Config) Lint() []Warning {
 	ws := make([]Warning, 0, len(c.Rules))
+	if c.Builtins.Replacements != nil {
+		ws = append(ws, Warning{"builtins.replacements", deprecatedReplacements})
+	}
 	for i := range c.Rules {
 		ws = append(ws, c.Rules[i].lint(fmt.Sprintf("rules[%d]", i))...)
 	}
 	ws = append(ws, c.lintGroups()...)
 	return append(ws, c.lintCustom()...)
 }
+
+// deprecatedReplacements is the Lint message of builtins.replacements, which deps accepts
+// from configs of earlier versions but ignores.
+const deprecatedReplacements = "is deprecated and has no effect: deps no longer ships a built-in replacements list; use rules with replacementName instead"
 
 // lintCustom reports custom entries whose match anchors to the start and the end of the file
 // (^ and $ outside multi-line mode, \A and \z) but cannot match a newline: only a file whose

@@ -323,8 +323,8 @@ For cargo the lock is `Cargo.lock` of the workspace root: a lockfile-only update
 **Elixir** requirements of the mix (`mix.exs`) and gleam (`gleam.toml`) managers follow the same strategies, after Renovate's hex versioning; see the [mix](managers.md#mix) and [gleam](managers.md#gleam) managers. The lock is `mix.lock` (an umbrella app's: the umbrella's) or `manifest.toml`: lockfile-only updates and rewritten requirements move exactly that package (`mix deps.update` / `gleam deps update` with the requirement pinned to `== <version>` in a temporary copy).
 
 - `auto`: `update-lockfile` for mix, `widen` for mix requirements with several comparators (`>= 1.0.0 and < 2.0.0`, `~> 1.0 or ~> 2.0`) and for every gleam requirement, as in Renovate.
-- `update-lockfile`, `replace`: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 0.12.0` → `== 0.13.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; upper bounds move past the version at their precision).
-- `widen`: the upper bounds of the last alternative move past the version (`>= 0.44.0 and < 2.0.0` → `>= 0.44.0 and < 3.0.0`, `<= 0.38.0` → `<= 0.39.0`), else the replaced last alternative is appended (`~> 1.7` → `~> 1.7 or ~> 2.1`).
+- `update-lockfile`, `replace`: a version outside the requirement replaces its last alternative (`~> 1.7` → `~> 2.1` for 2.1.0, `~> 1.7.2` → `~> 2.1.0`, `== 2.3.1` → `== 2.4.0`, `>= 1.0.0 and < 2.0.0` → `>= 2.1.0 and < 3.0.0`; upper bounds move past the version at their precision).
+- `widen`: the upper bounds of the last alternative move past the version (`>= 0.44.0 and < 2.0.0` → `>= 0.44.0 and < 3.0.0`, `<= 4.2.0` → `<= 4.5.1` for 4.5.1), else the replaced last alternative is appended (`~> 1.7` → `~> 1.7 or ~> 2.1`).
 - `bump`, `in-range-only`: the lower bounds of the first alternative admitting the version are raised (`~> 1.7` → `~> 1.9` for 1.9.3, `>= 1.0.0 and < 2.0.0` → `>= 1.4.0 and < 2.0.0`); `bump` of a requirement with several comparators widens instead, as in Renovate.
 - `pin`: the requirement becomes `== <version>`.
 
@@ -819,18 +819,19 @@ A PR whose content changed is always updated. Branches with commits by other aut
 
 ## `builtins`
 
-Switches of built-in behaviors, all on by default: OSV security lookups, the built-in monorepo groups and the built-in replacements.
+Switches of built-in behaviors, on by default: OSV security lookups and the built-in monorepo groups.
 
 - **Type:** object
 
-Switches for what deps does on its own, without any rule: all three are on unless set to `false`. They are the built-in data and lookups Renovate gets from presets (`config:recommended`'s vulnerability alerts, `group:monorepos`, `replacements:all`).
+Switches for what deps does on its own, without any rule: both are on unless set to `false`. They are the built-in data and lookups Renovate gets from presets (`config:recommended`'s vulnerability alerts, `group:monorepos`).
 
 ```yaml
 builtins:
   security: false      # no OSV lookups, no security updates
   monorepos: false     # no built-in monorepo, ruby and vcpkg groups
-  replacements: false  # no built-in replacements
 ```
+
+`builtins.replacements` is deprecated and has no effect: deps no longer ships a built-in list of moved packages, so it is accepted with a warning. Move a package with a rule that sets [`replacementName`](#rulesreplacementname).
 
 ### `builtins.security`
 
@@ -875,10 +876,9 @@ builtins:
 
 ### `builtins.replacements`
 
-Replace packages that moved or were renamed upstream with a replacement update: the built-in list generated from Renovate's replacements presets (lib/data/replacements.json, the moves deps can write: e.g. k8s.gcr.io/\* images to registry.k8s.io/\*, npm jade to pug 2.0.0, google-github-actions/release-please-action to googleapis/release-please-action). Rules' replacementName overrides an entry; updateTypes: [replacement] with ignore: true switches replacements off per dep.
+Deprecated, no effect: deps no longer ships a built-in replacements list. Move packages with rules that set replacementName instead.
 
 - **Type:** boolean
-- **Default:** `true`
 
 ## `git`
 
@@ -1546,7 +1546,7 @@ New versions must satisfy this Masterminds semver constraint (e.g. `< 7`), or ma
 
 ### `rules[].allowedUpdateTypes`
 
-Update types allowed for matching deps; replaces the earlier list (all five types by default). Replacements are not listed here: they are switched off with ignore (updateTypes: [replacement]) or replacements: false.
+Update types allowed for matching deps; replaces the earlier list (all five types by default). Replacements are not listed here: they are switched off with ignore (updateTypes: [replacement]).
 
 - **Type:** list of strings
 - **Values:** `major`, `minor`, `patch`, `digest`, `pin`
@@ -1612,7 +1612,7 @@ Registry URLs replacing those of matching apk, deb and rpm deps (Renovate's pack
 
 ### `rules[].replacementName`
 
-Replace matching deps with this package (image, npm package, owner/repo[/path] action, Go module path, group:artifact, chart or registry address; with replacementPrefix, the new prefix) in one replacement update instead of their usual updates, which run proposes once the replacement's PR is closed. The version is kept unless replacementVersion is set, and the new package must have it (else the dep is skipped with the reason). Supported by the docker, gitlabci, kustomize, helm, terraform (providers, registry modules, images), terragrunt, tflint, maven, gradle, npm, github-actions and gomod managers where the name is written literally (see the managers reference). Overrides earlier rules and the built-in replacements. updates lists do not apply to replacements; select them with updateTypes: [replacement]. Cannot be combined with updateTypes or currentAge.
+Replace matching deps with this package (image, npm package, owner/repo[/path] action, Go module path, group:artifact, chart or registry address; with replacementPrefix, the new prefix) in one replacement update instead of their usual updates, which run proposes once the replacement's PR is closed. The version is kept unless replacementVersion is set, and the new package must have it (else the dep is skipped with the reason). Supported by the docker, gitlabci, kustomize, helm, terraform (providers, registry modules, images), terragrunt, tflint, maven, gradle, npm, github-actions and gomod managers where the name is written literally (see the managers reference). Overrides earlier rules. updates lists do not apply to replacements; select them with updateTypes: [replacement]. Cannot be combined with updateTypes or currentAge.
 
 - **Type:** string
 

@@ -86,7 +86,7 @@ func TestPreCommitAdditionalDependencies(t *testing.T) {
 	const file = ".pre-commit-config.yaml"
 	src := `repos:
   - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.7
+    rev: v1.7.12
     hooks:
       - id: actionlint
         language: golang
@@ -96,15 +96,15 @@ func TestPreCommitAdditionalDependencies(t *testing.T) {
     hooks:
       - id: run-skill-eval
         language: node
-        additional_dependencies: ['promptfoo@0.121.17', 'prettier@^3.6.2']
+        additional_dependencies: ['promptfoo@0.121.17', 'typescript@^5.8.3']
       - id: check
         language: python
         additional_dependencies: ['black==26.1.0', 'rich>=13.6.0']
 `
 	ds := map[string]Datasource{
-		"git-tags": fakeTags{"https://github.com/rhysd/actionlint": {"v1.7.7"}},
+		"git-tags": fakeTags{"https://github.com/rhysd/actionlint": {"v1.7.12"}},
 		"go":       fakeGo{"github.com/wasilibs/go-shellcheck/cmd/shellcheck": {"v0.11.1", "v0.12.0"}},
-		"npm":      staticReleases{"promptfoo": {"0.121.17", "0.122.0"}, "prettier": {"3.6.2", "3.7.0"}},
+		"npm":      staticReleases{"promptfoo": {"0.121.17", "0.122.0"}, "typescript": {"5.8.3", "5.9.2"}},
 		"pypi":     staticReleases{"black": {"26.1.0", "26.3.1"}, "rich": {"13.6.0", "15.0.0"}},
 	}
 	ms := []manager.Manager{precommit.New()}
@@ -121,7 +121,7 @@ func TestPreCommitAdditionalDependencies(t *testing.T) {
 		got = append(got, u.Dep.DepType+" "+u.Dep.Name+" "+string(u.Type)+" "+u.NewVersion+" "+dep.ShortDigest(u.NewDigest))
 	}
 	want := []string{
-		"repository rhysd/actionlint pin v1.7.7 " + dep.ShortDigest(sha("https://github.com/rhysd/actionlint@v1.7.7")),
+		"repository rhysd/actionlint pin v1.7.12 " + dep.ShortDigest(sha("https://github.com/rhysd/actionlint@v1.7.12")),
 		"pre-commit-golang github.com/wasilibs/go-shellcheck/cmd/shellcheck minor v0.12.0 ",
 		"pre-commit-node promptfoo minor 0.122.0 ",
 		"pre-commit-python black minor 26.3.1 ",
@@ -134,7 +134,7 @@ func TestPreCommitAdditionalDependencies(t *testing.T) {
 		t.Fatalf("changes = %+v, errors %v", changes, errs)
 	}
 	out := string(changes[0].New)
-	for _, s := range []string{"shellcheck@v0.12.0", "'promptfoo@0.122.0', 'prettier@^3.6.2'", "'black==26.3.1', 'rich>=13.6.0'"} {
+	for _, s := range []string{"shellcheck@v0.12.0", "'promptfoo@0.122.0', 'typescript@^5.8.3'", "'black==26.3.1', 'rich>=13.6.0'"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("missing %q in:\n%s", s, out)
 		}

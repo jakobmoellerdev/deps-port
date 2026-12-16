@@ -62,6 +62,27 @@ func TestLint(t *testing.T) {
 	}
 }
 
+// TestLintDeprecatedReplacements: builtins.replacements, which deps no longer acts on, still
+// loads with either value and is reported as deprecated; unset, it is not.
+func TestLintDeprecatedReplacements(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want []Warning
+	}{
+		{"builtins: {replacements: false}\n", []Warning{{"builtins.replacements", "is deprecated and has no effect: deps no longer ships a built-in replacements list; use rules with replacementName instead"}}},
+		{"builtins:\n  security: true\n  replacements: true\n", []Warning{{"builtins.replacements", "is deprecated and has no effect: deps no longer ships a built-in replacements list; use rules with replacementName instead"}}},
+		{"builtins: {monorepos: false}\n", nil},
+	} {
+		c, err := load(t, ".deps.yaml", tc.body)
+		if err != nil {
+			t.Fatalf("%q: %v", tc.body, err)
+		}
+		if got := c.Lint(); !slices.Equal(got, tc.want) {
+			t.Errorf("%q: Lint() =\n%v\nwant\n%v", tc.body, got, tc.want)
+		}
+	}
+}
+
 func TestLintCustomMatch(t *testing.T) {
 	for _, tc := range []struct {
 		name, match string

@@ -14,17 +14,20 @@ on:
       tag:
         description: "Existing tag to (re)publish"
         required: true
-permissions:
-  contents: write
-  id-token: write # Sigstore signing certificate from Fulcio
-  attestations: write # store the attestations in the repository's attestations API
+permissions: {}
 jobs:
   # The tag is only published if the checks of its commit pass.
   ci:
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
   release:
     needs: [ci]
     runs-on: ${{ vars.DEFAULT_RUNNER || 'ubuntu-24.04' }}
+    permissions:
+      contents: write # create the release and upload its assets
+      id-token: write # Sigstore signing certificate from Fulcio
+      attestations: write # store the attestations in the repository's attestations API
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -32,10 +35,12 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0 # git-cliff needs the history and tags for the notes
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: true
+          # Release binaries are built without a cache another workflow run could have written.
+          cache: false
       - uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52 # v3.0.0
         with:
           repo-token: ${{ github.token }}
@@ -57,6 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: .release-tooling
+          persist-credentials: false
           sparse-checkout: |
             Taskfile.yml
             .env

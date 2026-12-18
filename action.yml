@@ -307,6 +307,7 @@ runs:
         DEPS_MAX_NEW_PRS: ${{ inputs.max-new-prs || env.DEPS_MAX_NEW_PRS }}
         # one file per action step (github.action is unique per step) in the job's temp dir
         DEPS_REPORT: ${{ runner.temp }}/deps-report-${{ github.action }}.json
-      run: |
+      # args is a command line written by the calling workflow; the shell must split and unquote it.
+      run: | # zizmor: ignore[template-injection]
         echo "report=$DEPS_REPORT" >> "$GITHUB_OUTPUT"
         "$BIN" ${{ inputs.args }}
